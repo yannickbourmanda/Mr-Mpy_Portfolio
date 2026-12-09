@@ -18,7 +18,7 @@ export default function Button({
   children,
   ...props
 }: ButtonProps) {
-  const baseStyles = "inline-flex items-center justify-center font-bold tracking-[0.2em] text-[10px] sm:text-xs uppercase transition-all duration-300";
+  const baseStyles = "inline-flex items-center justify-center font-bold tracking-[0.2em] text-[10px] sm:text-xs uppercase transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy disabled:opacity-50 disabled:cursor-not-allowed";
   
   const variants = {
     primary: "bg-gold hover:bg-white text-navy-dark shadow-[0_10px_30px_rgba(197,160,89,0.2)]",

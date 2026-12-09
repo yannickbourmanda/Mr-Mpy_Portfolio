@@ -42,8 +42,13 @@ export default function Services() {
           {services.map((service, i) => (
             <div key={i} className="group flex flex-col md:flex-row gap-8 lg:gap-12 items-start p-8 md:p-12 bg-navy-light border border-white/5 hover:border-gold/30 transition-all duration-500 relative overflow-hidden">
               <div className="absolute left-0 top-0 h-full w-[1px] bg-gold scale-y-0 group-hover:scale-y-100 transition-transform duration-500 origin-top"></div>
-              <div className="shrink-0 text-gold/40 group-hover:text-gold transition-colors duration-500">
-                <IconRenderer name={service.iconName || 'Target'} size={48} strokeWidth={1} />
+              <div className="shrink-0 flex flex-col items-center gap-4">
+                <span className="text-[10px] font-mono tracking-[0.3em] text-gold/40 group-hover:text-gold transition-colors">
+                  {(i + 1).toString().padStart(2, '0')}
+                </span>
+                <div className="text-gold/40 group-hover:text-gold transition-colors duration-500">
+                  <IconRenderer name={service.iconName || 'Target'} size={48} strokeWidth={1} />
+                </div>
               </div>
               <div>
                 <h3 className="text-2xl lg:text-3xl font-serif text-white mb-4 font-light">{service.title}</h3>

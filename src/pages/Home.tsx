@@ -244,7 +244,12 @@ export default function Home() {
              return (
              <div key={i} className="bg-navy-dark p-10 border border-white/5 hover:border-gold/50 shadow-sm transition-all duration-300 relative group overflow-hidden">
                 <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-gold/50 to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-700"></div>
-                <Icon className="w-10 h-10 text-gold mb-8 opacity-80 group-hover:opacity-100 transition-opacity" strokeWidth={1} />
+                <div className="flex items-start justify-between mb-8">
+                  <Icon className="w-10 h-10 text-gold opacity-80 group-hover:opacity-100 transition-opacity" strokeWidth={1} />
+                  <span className="text-[10px] font-mono tracking-[0.3em] text-white/25 group-hover:text-gold/60 transition-colors">
+                    {(i + 1).toString().padStart(2, '0')}
+                  </span>
+                </div>
                 <h3 className="text-2xl font-serif text-white mb-4">{service.title}</h3>
                 <p className="text-white/50 leading-relaxed mb-8 font-light text-sm line-clamp-3">{service.description}</p>
                 <Link to="/services" className="text-[10px] font-bold tracking-[0.2em] text-white/40 uppercase hover:text-gold flex items-center transition-colors pb-1 border-b border-transparent hover:border-gold w-fit inline-flex mt-auto">

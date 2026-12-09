@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Helvetica+Neue:wght@300;400;500;700&family=Georgia:ital,wght@0,300;0,400;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -14,7 +14,7 @@
   --color-gold-light: #E2C485;
   --color-gold-dark: #A3803D;
 
-  --font-serif: "Georgia", ui-serif, Cambria, "Times New Roman", Times, serif;
+  --font-serif: "Playfair Display", Georgia, ui-serif, Cambria, "Times New Roman", Times, serif;
   --font-sans: "Helvetica Neue", Arial, ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -172,5 +172,25 @@ h1, h2, h3, h4, h5, h6 {
   }
   html {
     @apply font-sans;
+  }
+
+  /* Visible, consistent keyboard focus without changing the visual identity. */
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

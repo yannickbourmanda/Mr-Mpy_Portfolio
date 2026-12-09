@@ -5,7 +5,6 @@ import { PLATFORM_CONFIG } from '../../config/platform';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Briefcase, FileText, MessageSquare, Database, Activity, Plus, Edit, Trash2, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { subscribeToActivities, Activity as ActivityType } from '../../services/activityService';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -300,39 +299,15 @@ export default function AdminDashboard() {
             <CardTitle className="text-xl text-navy-dark dark:text-white">
               Trafic & Interactions
             </CardTitle>
-            <CardDescription className="mt-1">Tendances vagues des visites récentes</CardDescription>
+            <CardDescription className="mt-1">Aucune source de données active</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-64 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
-                  data={[
-                    { name: 'Lun', visites: 120, posts: 1 },
-                    { name: 'Mar', visites: 156, posts: 2 },
-                    { name: 'Mer', visites: 145, posts: 0 },
-                    { name: 'Jeu', visites: 210, posts: 1 },
-                    { name: 'Ven', visites: 258, posts: 3 },
-                    { name: 'Sam', visites: 310, posts: 0 },
-                    { name: 'Dim', visites: 290, posts: 1 },
-                  ]}
-                  margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                >
-                  <defs>
-                    <linearGradient id="colorVisites" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#C6A87C" stopOpacity={0.8} />
-                      <stop offset="95%" stopColor="#C6A87C" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}`} />
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.1)" />
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: '#1A2332', borderColor: 'rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px' }}
-                    itemStyle={{ color: '#C6A87C' }}
-                  />
-                  <Area type="monotone" dataKey="visites" stroke="#C6A87C" fillOpacity={1} fill="url(#colorVisites)" />
-                </AreaChart>
-              </ResponsiveContainer>
+            <div className="h-64 w-full flex flex-col items-center justify-center border border-dashed border-slate-200 dark:border-white/10 px-8 text-center">
+              <Activity className="h-8 w-8 text-gold/60 mb-4" />
+              <p className="text-sm font-medium text-navy-dark dark:text-white">Aucune donnée de trafic connectée</p>
+              <p className="text-xs text-slate-500 dark:text-white/50 mt-2 max-w-sm">
+                Ajoutez un identifiant Google Analytics dans les paramètres pour afficher des statistiques réelles.
+              </p>
             </div>
           </CardContent>
         </Card>

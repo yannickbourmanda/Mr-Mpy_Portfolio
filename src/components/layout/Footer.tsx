@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Facebook, Instagram, Linkedin, MessageCircle } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Facebook, Instagram, Linkedin, MessageCircle } from 'lucide-react';
 import { PLATFORM_CONFIG } from '../../config/platform';
 import { doc, onSnapshot, collection, query } from 'firebase/firestore';
 import { db } from '../../config/firebase';
@@ -75,6 +75,9 @@ export default function Footer() {
             <p className="text-white/40 text-xs leading-relaxed max-w-sm tracking-wide line-clamp-3">
               {contactData.description}
             </p>
+            <span className="block text-[10px] uppercase tracking-[0.2em] text-gold/70 font-bold">
+              Ingénierie civile · Éducation · Entrepreneuriat
+            </span>
           </div>
 
           {/* Quick Links */}
@@ -137,7 +140,14 @@ export default function Footer() {
         {/* Bottom */}
         <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-[10px] uppercase tracking-widest text-white/30 space-y-4 md:space-y-0">
           <p>© {year} {settings.siteTitle || 'Bandjim Narbe Narcisse Nasser'}.</p>
-          <div className="flex space-x-8">
+          <div className="flex flex-wrap items-center gap-8">
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="hover:text-gold transition-colors flex items-center gap-1 uppercase tracking-widest"
+            >
+              Retour en haut <ArrowUp size={12} />
+            </button>
             <Link to="#" className="hover:text-gold transition-colors">Mentions Légales</Link>
             <Link to="#" className="hover:text-gold transition-colors">Confidentialité</Link>
           </div>

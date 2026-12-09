@@ -1,3 +1,4 @@
+import * as React from "react"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 
@@ -44,14 +45,29 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  asChild = false,
+  render,
+  children,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonPrimitive.Props &
+  VariantProps<typeof buttonVariants> & {
+    asChild?: boolean
+  }) {
+  // Base UI uses the `render` prop instead of Radix's `asChild`.
+  // Keep `asChild` support so existing call sites remain valid.
+  const resolvedRender = asChild
+    ? (React.Children.only(children) as React.ReactElement)
+    : render
+
   return (
     <ButtonPrimitive
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
+      render={resolvedRender}
       {...props}
-    />
+    >
+      {asChild ? null : children}
+    </ButtonPrimitive>
   )
 }
 
