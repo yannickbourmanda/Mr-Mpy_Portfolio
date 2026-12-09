@@ -66,7 +66,7 @@ export default function AdminLogin() {
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" autoComplete="off">
             <div className="space-y-2">
               <label className="text-sm font-medium leading-none">Email</label>
-              <Input type="email" placeholder="admin@bnnnasser.com" {...register('email')} className="dark:border-white/10 dark:bg-navy-dark" autoComplete="email" />
+              <Input type="email" placeholder="admin@votre-domaine.com" {...register('email')} className="dark:border-white/10 dark:bg-navy-dark" autoComplete="email" />
               {errors.email && <p className="text-sm text-red-500">{errors.email.message}</p>}
             </div>
             

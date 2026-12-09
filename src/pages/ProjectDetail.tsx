@@ -16,45 +16,6 @@ export default function ProjectDetail() {
     const fetchProject = async () => {
       if (!id) return;
       
-      // Check if it's a template first
-      if (id.startsWith('template-')) {
-        const templates = [
-          {
-            id: 'template-1',
-            title: "Développement Urbain Durable",
-            categoryId: "Infrastructures",
-            coverImage: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=800",
-            description: "Projet d'infrastructure urbaine pour soutenir la croissance durable.",
-            content: "Le projet de développement urbain durable a pour objectif de repenser l\'infrastructure de nos villes pour réduire l\'empreinte carbone tout en favorisant le dynamisme économique. En partenariat avec les autorités locales, nous avons déployé des systèmes de gestion intelligente de l\'énergie et des transports.",
-            galleryImages: [
-              "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=1200",
-              "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=1200",
-              "https://images.unsplash.com/photo-1473161924013-eb0972d4ca22?auto=format&fit=crop&q=80&w=1200"
-            ]
-          },
-          {
-            id: 'template-2',
-            title: "Modernisation des Services Publics",
-            categoryId: "Transformation Digitale",
-            coverImage: "https://images.unsplash.com/photo-1512428559087-560fa5ceab42?auto=format&fit=crop&q=80&w=800",
-            description: "Digitalisation complète et accompagnement au changement.",
-            content: "Ce projet couvre la digitalisation des services publics à l'échelle nationale. Il inclut le développement d\'une plateforme unifiée permettant aux citoyens d\'accéder à leurs démarches en ligne. L'accompagnement au changement a permis de former plus de 500 agents publics aux nouveaux outils."
-          },
-          {
-            id: 'template-3',
-            title: "Partenariats Public-Privé",
-            categoryId: "Stratégie",
-            coverImage: "https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&q=80&w=800",
-            description: "Montage financier et développement de relations institutionnelles.",
-            content: "Développement et montage juridique et financier pour un grand projet d'infrastructure. Nous avons réussi à réunir plusieurs investisseurs privés autour des priorités de l'État dans ce domaine stratégique, assurant ainsi la pérennité du financement de l'infrastructure."
-          }
-        ];
-        const t = templates.find(t => t.id === id);
-        if (t) setProject(t);
-        setIsLoading(false);
-        return;
-      }
-
       try {
         const docRef = doc(db, 'projects', id);
         const docSnap = await getDoc(docRef);

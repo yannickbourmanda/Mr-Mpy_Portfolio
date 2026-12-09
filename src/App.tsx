@@ -56,7 +56,7 @@ function PageTracker({ trackingId }: { trackingId: string | null }) {
 
 export default function App() {
   const [settings, setSettings] = useState<any>({
-    siteTitle: 'Bandjim Narbe Narcisse Nasser',
+    siteTitle: 'Mpy Nangkere Bertrand',
     seoDescription: '',
     googleAnalyticsId: '',
   });

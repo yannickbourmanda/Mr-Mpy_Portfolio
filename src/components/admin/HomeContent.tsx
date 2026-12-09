@@ -13,25 +13,25 @@ import { Plus, Trash2, ArrowUp, ArrowDown } from 'lucide-react';
 export default function AdminHomeContent() {
   const [data, setData] = useState<any>({
     hero: {
-      overtitle: 'LEADERSHIP • INNOVATION • IMPACT',
-      title: 'Bandjim Narbe',
-      subtitle: 'Narcisse Nasser',
-      description: "Entrepreneur, consultant et leader stratégique engagé pour le développement durable, l'innovation et le renforcement des partenariats institutionnels à l'échelle internationale.",
-      primaryButtonText: 'Découvrir mon parcours',
+      overtitle: 'PORTFOLIO PROFESSIONNEL',
+      title: 'Mpy Nangkere Bertrand',
+      subtitle: 'Portfolio professionnel',
+      description: "Bienvenue sur le portfolio professionnel de Mpy Nangkere Bertrand. Les contenus détaillés seront publiés au fur et à mesure de leur validation.",
+      primaryButtonText: 'Découvrir le parcours',
       primaryButtonLink: '/a-propos',
-      secondaryButtonText: 'Voir mes projets',
+      secondaryButtonText: 'Voir les projets',
       secondaryButtonLink: '/portfolio',
       image: '',
-      expertiseText: 'Stratégie de Développement &\nInnovation Institutionnelle'
+      expertiseText: 'Parcours, projets\net publications'
     },
     aboutPreview: {
       overtitle: 'Introduction',
-      titlePart1: 'Une vision portée par ',
-      titleHighlight: "l'action et l'engagement",
-      quote: "\"L'innovation n'a de sens que si elle crée de la valeur durable pour les communautés et les organisations.\"",
-      text: "En tant que consultant et leader de projets, j'accompagne les institutions dans leur transformation numérique, leur développement stratégique et la mise en œuvre de solutions innovantes. Mon approche se fonde sur une analyse rigoureuse des besoins et une vision orientée vers des résultats concrets.",
+      titlePart1: 'Une présentation ',
+      titleHighlight: 'en cours de finalisation',
+      quote: '',
+      text: "La biographie et le parcours détaillé seront publiés après validation des informations.",
       image: '',
-      buttonText: 'Lire mon parcours',
+      buttonText: 'Lire le parcours',
       buttonLink: '/a-propos'
     },
     servicesPreview: {
@@ -42,16 +42,11 @@ export default function AdminHomeContent() {
     },
     portfolioPreview: {
       overtitle: 'Portfolio',
-      title: 'Mes Projets Principaux',
-      buttonText: 'Voir Tous Les Projets',
+      title: 'Projets et réalisations',
+      buttonText: 'Voir tous les projets',
       buttonLink: '/portfolio'
     },
-    statistics: [
-      { num: '15+', label: "Années d'expérience" },
-      { num: '50+', label: 'Projets réalisés' },
-      { num: '30+', label: 'Partenaires mondiaux' },
-      { num: '10+', label: "Pays d'intervention" }
-    ]
+    statistics: []
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 

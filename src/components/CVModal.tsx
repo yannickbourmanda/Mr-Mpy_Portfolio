@@ -33,7 +33,7 @@ export function CVModal({ isOpen, onClose, cvUrl }: CVModalProps) {
   const downloadCV = () => {
     const link = document.createElement('a');
     link.href = cvUrl;
-    link.download = 'CV_Narcisse_Nasser_Bandjim.pdf';
+    link.download = 'CV_Mpy_Nangkere_Bertrand.pdf';
     link.target = '_blank';
     document.body.appendChild(link);
     link.click();

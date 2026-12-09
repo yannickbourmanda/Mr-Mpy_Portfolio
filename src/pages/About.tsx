@@ -76,7 +76,7 @@ export default function About() {
             {data.profileImage && (
               <img 
                 src={data.profileImage}
-                alt="Bureau consulting" 
+                alt="Portrait" 
                 className="w-full aspect-[4/5] object-cover"
               />
             )}
@@ -95,6 +95,12 @@ export default function About() {
             <p className="text-white/60 leading-relaxed mb-10 font-light whitespace-pre-wrap">
               {data.description}
             </p>
+
+            {!data.biography && !data.description && (
+              <p className="text-white/40 leading-relaxed mb-10 font-light italic">
+                La biographie sera publiée prochainement, après validation des informations.
+              </p>
+            )}
             
             {(data.vision || data.mission) && (
               <div className="flex flex-col gap-4 text-white/50 italic mb-8">
@@ -109,7 +115,7 @@ export default function About() {
                   <img src={data.signatureImage} alt="Signature" className="h-16 object-contain mb-4 opacity-70" />
                 )}
                 <span className="font-serif text-4xl block text-white/20 italic mt-2">
-                  {data.signatureText || 'B. Narbe Narcisse'}
+                  {data.signatureText || 'Mpy Nangkere Bertrand'}
                 </span>
               </div>
               
@@ -138,6 +144,11 @@ export default function About() {
 
       <Section bg="gray">
         <SectionHeader title="Mon Parcours" subtitle="Expérience" />
+        {timeline.length === 0 && skills.length === 0 && languages.length === 0 ? (
+          <div className="text-center text-white/50 py-12">
+            Le parcours détaillé sera publié prochainement, après validation des informations.
+          </div>
+        ) : (
         <div className="max-w-4xl mx-auto space-y-16">
           
           {skills.length > 0 && (
@@ -257,6 +268,7 @@ export default function About() {
             )}
           </div>
         </div>
+        )}
       </Section>
     </div>
   );

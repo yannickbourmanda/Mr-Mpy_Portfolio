@@ -1,7 +1,7 @@
 # Portfolio Professionnel & CMS de Gestion de Contenu
 
 ![Version](https://img.shields.io/badge/version-1.0-blue)
-![React](https://img.shields.io/badge/React-18-61DAFB)
+![React](https://img.shields.io/badge/React-19-61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6)
 ![Firebase](https://img.shields.io/badge/Firebase-Firestore-FFCA28)
 ![Cloudinary](https://img.shields.io/badge/Cloudinary-Media-3448C5)
@@ -11,7 +11,7 @@
 
 # Présentation
 
-Portfolio Professionnel & CMS est une plateforme web Full-Stack moderne permettant à Bandjim Narbe Narcisse Nasser de présenter son activité, ses projets, ses services, ses publications et son expertise tout en disposant d'un espace d'administration sécurisé permettant de gérer l'ensemble du contenu sans aucune modification du code source.
+Portfolio Professionnel & CMS est une plateforme web Full-Stack moderne permettant à Mpy Nangkere Bertrand de présenter son activité, ses projets, ses services, ses publications et son expertise tout en disposant d'un espace d'administration sécurisé permettant de gérer l'ensemble du contenu sans aucune modification du code source.
 
 L'application repose sur une architecture moderne combinant React, TypeScript, Express.js, Firebase et Cloudinary afin d'offrir une solution rapide, évolutive, sécurisée et facilement maintenable.
 
@@ -378,7 +378,7 @@ sans remettre en cause l'architecture existante.
 
 Développé pour Mr:
 
-**BANDJIM NARBE NARCISSE NASSER**
+**MPY NANGKERE BERTRAND**
 
 Portfolio Professionnel & CMS
 

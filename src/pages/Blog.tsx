@@ -6,7 +6,6 @@ import { collection, query, onSnapshot, where } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { PLATFORM_CONFIG } from '../config/platform';
 import { SEO } from '../components/SEO';
-import { defaultArticles } from '../config/defaultArticles';
 
 export default function Blog() {
   const [articles, setArticles] = useState<any[]>([]);
@@ -32,7 +31,7 @@ export default function Blog() {
     return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   };
 
-  const displayArticles = articles.length > 0 ? articles : defaultArticles;
+  const displayArticles = articles;
   const publishedArticles = displayArticles.filter(article => article.status === 'Publié' || !article.status);
   
   const categories = ['Tous', ...Array.from(new Set(publishedArticles.map((p: any) => p.categoryId).filter(Boolean)))];
@@ -56,7 +55,7 @@ export default function Blog() {
     <div className="pt-24 lg:pt-32">
       <SEO 
         title="Blog & Actualités" 
-        description="Découvrez les dernières actualités, analyses et réflexions de Bandjim Narbe Narcisse Nasser sur le développement, l'innovation, et la stratégie." 
+        description="Articles et actualités publiés sur le portfolio de Mpy Nangkere Bertrand." 
       />
       <Section bg="navy">
         <div className="flex flex-col lg:flex-row justify-between items-end mb-16 gap-8 relative z-20">
@@ -93,15 +92,20 @@ export default function Blog() {
         <div className="grid md:grid-cols-2 gap-x-12 gap-y-16 relative z-20">
           {filteredArticles.map((article) => (
             <Link to={`/blog/${article.id}`} key={article.id} className="group cursor-pointer block">
-              <div className="aspect-[16/9] overflow-hidden mb-8 relative border border-white/5 bg-navy-light">
-                <div className="absolute inset-0 bg-navy-dark animate-pulse" /> {/* Placeholder */}
-                <div className="absolute inset-0 bg-navy/50 mix-blend-multiply group-hover:bg-transparent z-20 transition-colors duration-700"></div>
-                <img 
-                  src={article.coverImage || "https://images.unsplash.com/photo-1507038732509-8b1a9623223a?auto=format&fit=crop&q=80&w=800"} 
-                  alt={article.title} 
-                  className="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 relative z-10"
-                  loading="lazy"
-                />
+              <div className="aspect-[16/9] overflow-hidden mb-8 relative border border-white/5 bg-navy-light flex items-center justify-center">
+                {article.coverImage ? (
+                  <>
+                    <div className="absolute inset-0 bg-navy/50 mix-blend-multiply group-hover:bg-transparent z-20 transition-colors duration-700"></div>
+                    <img 
+                      src={article.coverImage} 
+                      alt={article.title} 
+                      className="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 relative z-10"
+                      loading="lazy"
+                    />
+                  </>
+                ) : (
+                  <span className="text-[10px] uppercase tracking-[0.3em] text-white/30">Visuel à venir</span>
+                )}
               </div>
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center text-[10px] text-white/40 uppercase tracking-[0.2em] font-bold">

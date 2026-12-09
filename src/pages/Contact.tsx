@@ -145,7 +145,7 @@ export default function Contact() {
     <div className="pt-24 lg:pt-32">
       <SEO 
         title="Contact" 
-        description="Contactez Bandjim Narbe Narcisse Nasser pour discuter de conseil stratégique, de partenariats ou de nouvelles opportunités de développement." 
+        description="Contactez Mpy Nangkere Bertrand via le formulaire du portfolio." 
       />
       <Section bg="navy">
         <SectionHeader title="Travaillons Ensemble" subtitle="Contact" />

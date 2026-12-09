@@ -12,8 +12,8 @@ import { getAuth, updateEmail, updateProfile } from 'firebase/auth';
 
 export default function AdminSettings() {
   const [data, setData] = useState({
-    siteTitle: 'Bandjim Narbe Narcisse Nasser',
-    seoDescription: 'Entrepreneur, consultant et leader stratégique engagé...',
+    siteTitle: 'Mpy Nangkere Bertrand',
+    seoDescription: 'Portfolio professionnel de Mpy Nangkere Bertrand.',
     logo: '',
     facebook: '',
     linkedin: '',

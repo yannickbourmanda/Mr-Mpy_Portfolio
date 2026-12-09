@@ -29,35 +29,11 @@ export default function Portfolio() {
     return () => unsubscribe();
   }, []);
 
-  const defaultTemplates = [
-    {
-      id: 'template-1',
-      title: "Développement Urbain Durable",
-      categoryId: "Infrastructures",
-      coverImage: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=800",
-      description: "Projet d'infrastructure urbaine pour soutenir la croissance durable."
-    },
-    {
-      id: 'template-2',
-      title: "Modernisation des Services Publics",
-      categoryId: "Transformation Digitale",
-      coverImage: "https://images.unsplash.com/photo-1512428559087-560fa5ceab42?auto=format&fit=crop&q=80&w=800",
-      description: "Digitalisation complète et accompagnement au changement."
-    },
-    {
-      id: 'template-3',
-      title: "Partenariats Public-Privé",
-      categoryId: "Stratégie",
-      coverImage: "https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&q=80&w=800",
-      description: "Montage financier et développement de relations institutionnelles."
-    }
-  ];
-
   const normalizeText = (text: string) => {
     return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   };
 
-  const displayProjects = projects.length > 0 ? projects : defaultTemplates;
+  const displayProjects = projects;
   const categories = ['Tous', ...Array.from(new Set(displayProjects.map((p: any) => p.categoryId).filter(Boolean)))];
   
   const searchedProjects = displayProjects.filter(project => {
@@ -77,7 +53,7 @@ export default function Portfolio() {
     <div className="pt-24 lg:pt-32">
       <SEO 
         title="Portfolio & Projets" 
-        description="Découvrez les projets récents et les réalisations de Bandjim Narbe Narcisse Nasser." 
+        description="Projets et réalisations publiés sur le portfolio de Mpy Nangkere Bertrand." 
       />
       <Section bg="gray">
         <div className="flex flex-col lg:flex-row justify-between items-end mb-16 gap-8 relative z-20 px-4">
@@ -110,10 +86,15 @@ export default function Portfolio() {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredProjects.map((project) => (
             <Link to={`/portfolio/${project.id}`} key={project.id} className="group bg-navy-dark border border-white/5 block overflow-hidden hover:border-gold/30 transition-all duration-300 relative">
-              <div className="aspect-[4/3] overflow-hidden relative bg-navy-light">
-                <div className="absolute inset-0 bg-navy-dark animate-pulse" /> {/* Placeholder */}
-                <div className="absolute inset-0 bg-navy/60 group-hover:bg-transparent mix-blend-color z-20 transition-colors duration-700" />
-                <img src={project.coverImage || 'https://images.unsplash.com/photo-1531545514251-b159e3874ceb?auto=format&fit=crop&q=80&w=800'} alt={project.title} className="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 relative z-10" loading="lazy" />
+              <div className="aspect-[4/3] overflow-hidden relative bg-navy-light flex items-center justify-center">
+                {project.coverImage ? (
+                  <>
+                    <div className="absolute inset-0 bg-navy/60 group-hover:bg-transparent mix-blend-color z-20 transition-colors duration-700" />
+                    <img src={project.coverImage} alt={project.title} className="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 relative z-10" loading="lazy" />
+                  </>
+                ) : (
+                  <span className="text-[10px] uppercase tracking-[0.3em] text-white/30">Visuel à venir</span>
+                )}
               </div>
               <div className="p-8">
                 <div className="flex justify-between items-start mb-4">

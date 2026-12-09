@@ -67,8 +67,8 @@ export default function Footer() {
                {settings.logo ? (
                   <img src={settings.logo} alt="Logo" className="h-8 md:h-10 object-contain" />
                ) : (
-                  <span className="font-serif text-3xl font-bold tracking-widest text-gold group-hover:text-white transition-colors">
-                    BN2 SMART
+                  <span className="font-serif text-2xl font-bold tracking-[0.2em] text-gold group-hover:text-white transition-colors">
+                    MPY NANGKERE BERTRAND
                   </span>
                )}
             </Link>
@@ -76,7 +76,7 @@ export default function Footer() {
               {contactData.description}
             </p>
             <span className="block text-[10px] uppercase tracking-[0.2em] text-gold/70 font-bold">
-              Ingénierie civile · Éducation · Entrepreneuriat
+              Portfolio professionnel
             </span>
           </div>
 
@@ -96,15 +96,24 @@ export default function Footer() {
           <div>
             <h4 className="text-[10px] uppercase tracking-[0.2em] font-bold text-white/70 mb-8 border-b border-white/10 pb-4 inline-block">Contact</h4>
             <ul className="space-y-4 text-xs font-medium text-white/50">
-              <li className="flex items-start">
-                <span className="whitespace-pre-wrap">{contactData.address}</span>
-              </li>
-              <li className="flex items-center pt-2">
-                <a href={contactData.phone ? `tel:${contactData.phone.replace(/[^0-9+]/g, '')}` : '#'} className="hover:text-gold transition-colors">{contactData.phone}</a>
-              </li>
-              <li className="flex items-center">
-                <a href={`mailto:${contactData.email}`} className="hover:text-gold transition-colors text-gold break-all">{contactData.email}</a>
-              </li>
+              {contactData.address && (
+                <li className="flex items-start">
+                  <span className="whitespace-pre-wrap">{contactData.address}</span>
+                </li>
+              )}
+              {contactData.phone && (
+                <li className="flex items-center pt-2">
+                  <a href={`tel:${contactData.phone.replace(/[^0-9+]/g, '')}`} className="hover:text-gold transition-colors">{contactData.phone}</a>
+                </li>
+              )}
+              {contactData.email && (
+                <li className="flex items-center">
+                  <a href={`mailto:${contactData.email}`} className="hover:text-gold transition-colors text-gold break-all">{contactData.email}</a>
+                </li>
+              )}
+              {!contactData.address && !contactData.phone && !contactData.email && (
+                <li className="text-white/30 italic">Coordonnées à venir.</li>
+              )}
             </ul>
           </div>
 
@@ -130,7 +139,7 @@ export default function Footer() {
                   )}
                 </div>
                 <div className="text-sm text-white/40 italic font-serif mt-4">
-                  {settings.siteTitle || 'B. Narbe Narcisse'}
+                  {settings.siteTitle || 'Mpy Nangkere Bertrand'}
                 </div>
               </div>
             )}
@@ -139,7 +148,7 @@ export default function Footer() {
 
         {/* Bottom */}
         <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-[10px] uppercase tracking-widest text-white/30 space-y-4 md:space-y-0">
-          <p>© {year} {settings.siteTitle || 'Bandjim Narbe Narcisse Nasser'}.</p>
+          <p>© {year} {settings.siteTitle || 'Mpy Nangkere Bertrand'}.</p>
           <div className="flex flex-wrap items-center gap-8">
             <button
               type="button"

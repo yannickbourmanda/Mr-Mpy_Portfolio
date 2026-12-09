@@ -75,15 +75,20 @@ export default function Navbar() {
     >
       <div className="w-full px-6 lg:px-12 flex items-center justify-between">
         {/* Logo */}
-        <a href="https://bn2smart.com" target="_blank" rel="noopener noreferrer" className="flex flex-col items-start group">
+        <Link to="/" aria-label="Mpy Nangkere Bertrand — Accueil" className="flex flex-col items-start group">
           {settings.logo ? (
              <img src={settings.logo} alt="Logo" className="h-8 md:h-10 object-contain" />
           ) : (
-            <span className="font-serif text-2xl font-bold tracking-widest text-gold group-hover:text-white transition-colors duration-300">
-              BN2 SMART
-            </span>
+            <>
+              <span className="font-serif text-2xl font-bold tracking-[0.3em] text-gold group-hover:text-white transition-colors duration-300">
+                MPY
+              </span>
+              <span className="text-[8px] uppercase tracking-[0.3em] text-white/40 group-hover:text-gold/70 transition-colors duration-300">
+                Nangkere Bertrand
+              </span>
+            </>
           )}
-        </a>
+        </Link>
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex gap-8 text-[11px] uppercase tracking-[0.2em] font-medium text-white/70">

@@ -34,173 +34,33 @@ export default function AdminAbout() {
       const docRef = doc(db, 'about', PLATFORM_CONFIG.id);
       const docSnap = await getDoc(docRef);
       if (docSnap.exists()) {
-        const docData = docSnap.data();
-        if (!docData.skillsIntroduction) {
-          const updatedData = {
-            ...docData,
-            skillsIntroduction: "Fort d’une expérience internationale dans le pilotage de projets complexes, la transformation digitale et l’accompagnement des organisations, je combine expertise stratégique, management et maîtrise des environnements technologiques. Mon parcours m’a permis d’intervenir sur des programmes à forts enjeux, en coordonnant des équipes, en structurant des processus et en accompagnant les transformations opérationnelles et organisationnelles :"
-          };
-          await setDoc(docRef, updatedData);
-          setData(updatedData);
-        } else {
-          setData(docData);
-        }
-      } else {
-        const defaultAbout = {
-          skillsIntroduction: "Fort d’une expérience internationale dans le pilotage de projets complexes, la transformation digitale et l’accompagnement des organisations, je combine expertise stratégique, management et maîtrise des environnements technologiques. Mon parcours m’a permis d’intervenir sur des programmes à forts enjeux, en coordonnant des équipes, en structurant des processus et en accompagnant les transformations opérationnelles et organisationnelles :"
-        };
-        await setDoc(docRef, defaultAbout);
-        setData(defaultAbout);
+        setData(docSnap.data());
       }
     };
     fetchAboutData();
 
     // Fetch Timeline
     const qTimeline = query(collection(db, 'timeline'));
-    const unsubscribeTimeline = onSnapshot(qTimeline, async (snapshot) => {
-      if (snapshot.empty) {
-        const initialTimeline = [
-          {
-            type: 'experience',
-            company: 'BN2 SMART',
-            startDate: 'Janvier 2023',
-            endDate: 'Présent',
-            title: 'CEO – Directeur de Projet',
-            status: 'CDI',
-            description: 'Pilotage de la roadmap produit technologique B2B, coordination Agile et structuration des processus industriels. Mise en place de méthodes SAFe/Scrum, coordination de plusieurs pôles métiers et optimisation des cycles de déploiement.',
-            result: 'Synchronisation de 5 pôles métiers et réduction de 25% des temps de déploiement.',
-            order: 10
-          },
-          {
-            type: 'experience',
-            company: 'CNP Assurances',
-            startDate: 'Octobre 2022',
-            endDate: 'Présent',
-            title: 'PMO – Scrum Master / Business Analyst',
-            status: 'Freelance',
-            description: 'Gestion des projets E-DECES et E-SANTE, stratégie de recette métier et coordination avec les équipes offshore.',
-            result: '+20% efficacité des tests et réduction de 40% des bugs en pré-production.',
-            order: 20
-          },
-          {
-            type: 'experience',
-            company: 'BNP Paribas Cardif',
-            startDate: 'Juin 2021',
-            endDate: 'Juillet 2022',
-            title: 'PMO / Scrum Master / Chef de Projet',
-            status: 'Freelance',
-            description: 'Pilotage de plateformes API RESTful, gestion des backlogs, coordination des équipes métiers et application du framework SAFe.',
-            result: 'Gestion d’un budget supérieur à 2M€ et amélioration du ROI de 15%.',
-            order: 30
-          },
-          {
-            type: 'experience',
-            company: 'ALTICE – SFR',
-            startDate: 'Décembre 2019',
-            endDate: 'Août 2020',
-            title: 'Consultant PMO / Chef de Projet Réglementaire',
-            status: 'Temps plein',
-            description: 'Pilotage de projets RGPD, animation des comités de pilotage, gestion budgétaire et coordination des ressources projets.',
-            result: 'Conformité RGPD atteinte dans les délais.',
-            order: 40
-          },
-          {
-            type: 'experience',
-            company: 'Peugeot',
-            startDate: 'Octobre 2018',
-            endDate: 'Novembre 2019',
-            title: 'Coordinateur Projet / Scrum Master',
-            status: 'Temps plein',
-            description: 'Pilotage des tests plateforme DGC, formation utilisateurs, maintenance applicative et structuration de la gouvernance projet.',
-            result: 'Gain de 2h/jour par poste client grâce à l’automatisation.',
-            order: 50
-          },
-          {
-            type: 'experience',
-            company: 'SOLYSTIC SAS',
-            startDate: 'Mars 2016',
-            endDate: 'Décembre 2017',
-            title: 'PMO',
-            status: 'Temps plein',
-            description: 'Pilotage de projets digitaux, rédaction des plans de tests, qualification fonctionnelle et technique, suivi KPI et gestion des incidents.',
-            order: 60
-          },
-          {
-            type: 'experience',
-            company: 'Société Générale',
-            startDate: 'Février 2013',
-            endDate: 'Février 2015',
-            title: 'Consultant Informatique',
-            status: 'CDI',
-            description: 'Pilotage de migrations techniques applicatives, coordination entre équipes techniques et métiers, suivi planning, reporting et gestion des anomalies.',
-            order: 70
-          },
-          {
-            type: 'education',
-            company: 'Université Paris 8',
-            startDate: '2013',
-            endDate: 'Présent',
-            title: 'Conduite de Projet Informatique',
-            description: '',
-            order: 80
-          },
-          {
-            type: 'education',
-            company: 'TELECOM SAINT-ETIENNE',
-            startDate: '2009',
-            endDate: 'Présent',
-            title: 'Télécommunication et Réseaux, Sécurité Informatique',
-            description: '',
-            order: 90
-          }
-        ];
-        for (const item of initialTimeline) {
-          await addDoc(collection(db, 'timeline'), item);
-        }
-      } else {
-        const tData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
-          .sort((a: any, b: any) => a.order - b.order);
-        setTimeline(tData);
-      }
+    const unsubscribeTimeline = onSnapshot(qTimeline, (snapshot) => {
+      const tData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a: any, b: any) => a.order - b.order);
+      setTimeline(tData);
     });
 
     // Fetch Skills
     const qSkills = query(collection(db, 'skills'));
-    const unsubscribeSkills = onSnapshot(qSkills, async (snapshot) => {
-      if (snapshot.empty) {
-        // Auto-seed if empty
-        const initialSkills = [
-          'Leadership stratégique',
-          'Gouvernance institutionnelle',
-          'Conduite du changement',
-          'Diplomatie économique',
-          'Gestion de programmes complexes',
-          'Partenariats Public-Privé'
-        ];
-        for (let i = 0; i < initialSkills.length; i++) {
-          await addDoc(collection(db, 'skills'), { name: initialSkills[i], order: i + 1 });
-        }
-      } else {
-        const sData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
-          .sort((a: any, b: any) => a.order - b.order);
-        setSkills(sData);
-      }
+    const unsubscribeSkills = onSnapshot(qSkills, (snapshot) => {
+      const sData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a: any, b: any) => a.order - b.order);
+      setSkills(sData);
     });
 
     // Fetch Languages
     const qLanguages = query(collection(db, 'languages'));
-    const unsubscribeLanguages = onSnapshot(qLanguages, async (snapshot) => {
-      if (snapshot.empty) {
-        // Auto-seed if empty
-        const initialLanguages = ['Français', 'Anglais', 'Chinois'];
-        for (let i = 0; i < initialLanguages.length; i++) {
-          await addDoc(collection(db, 'languages'), { name: initialLanguages[i], order: i + 1 });
-        }
-      } else {
-        const lData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
-          .sort((a: any, b: any) => a.order - b.order);
-        setLanguages(lData);
-      }
+    const unsubscribeLanguages = onSnapshot(qLanguages, (snapshot) => {
+      const lData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a: any, b: any) => a.order - b.order);
+      setLanguages(lData);
     });
 
     return () => {
@@ -424,7 +284,7 @@ export default function AdminAbout() {
                 value={data.signatureText || ''} 
                 onChange={(e) => handleChange('signatureText', e.target.value)} 
                 className="dark:bg-navy-dark dark:border-white/10"
-                placeholder="Ex: B. Narbe Narcisse"
+                placeholder="Ex: Mpy Nangkere Bertrand"
               />
             </div>
             <div className="space-y-2">
@@ -434,7 +294,7 @@ export default function AdminAbout() {
                 onChange={(e) => handleChange('skillsIntroduction', e.target.value)} 
                 rows={3}
                 className="dark:bg-navy-dark dark:border-white/10 resize-none"
-                placeholder="Fort d'une expérience internationale..."
+                placeholder="Introduction des compétences (à compléter)"
               />
             </div>
           </CardContent>
@@ -487,7 +347,7 @@ export default function AdminAbout() {
                     </div>
                     <div className="space-y-2">
                       <label className="text-sm font-medium">Entreprise / École</label>
-                      <Input name="company" defaultValue={editingTimeline?.company} placeholder="Ex: BN2 SMART" className="dark:bg-navy-dark dark:border-white/10" />
+                      <Input name="company" defaultValue={editingTimeline?.company} placeholder="Ex: Organisation" className="dark:bg-navy-dark dark:border-white/10" />
                     </div>
                   </div>
                   <div className="space-y-2">

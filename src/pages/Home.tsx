@@ -14,25 +14,25 @@ export default function Home() {
   const [homeServices, setHomeServices] = useState<any[]>([]);
   const [homeData, setHomeData] = useState<any>({
     hero: {
-      overtitle: 'LEADERSHIP • INNOVATION • IMPACT',
-      title: 'Bandjim Narbe',
-      subtitle: 'Narcisse Nasser',
-      description: "Entrepreneur, consultant et leader stratégique engagé pour le développement durable, l'innovation et le renforcement des partenariats institutionnels à l'échelle internationale.",
-      primaryButtonText: 'Découvrir mon parcours',
+      overtitle: 'PORTFOLIO PROFESSIONNEL',
+      title: 'Mpy Nangkere Bertrand',
+      subtitle: 'Portfolio professionnel',
+      description: "Bienvenue sur le portfolio professionnel de Mpy Nangkere Bertrand. Les contenus détaillés seront publiés au fur et à mesure de leur validation.",
+      primaryButtonText: 'Découvrir le parcours',
       primaryButtonLink: '/a-propos',
-      secondaryButtonText: 'Voir mes projets',
+      secondaryButtonText: 'Voir les projets',
       secondaryButtonLink: '/portfolio',
       image: '',
-      expertiseText: 'Stratégie de Développement &\nInnovation Institutionnelle'
+      expertiseText: 'Parcours, projets\net publications'
     },
     aboutPreview: {
       overtitle: 'Introduction',
-      titlePart1: 'Une vision portée par ',
-      titleHighlight: "l'action et l'engagement",
-      quote: "\"L'innovation n'a de sens que si elle crée de la valeur durable pour les communautés et les organisations.\"",
-      text: "En tant que consultant et leader de projets, j'accompagne les institutions dans leur transformation numérique, leur développement stratégique et la mise en œuvre de solutions innovantes. Mon approche se fonde sur une analyse rigoureuse des besoins et une vision orientée vers des résultats concrets.",
+      titlePart1: 'Une présentation ',
+      titleHighlight: 'en cours de finalisation',
+      quote: '',
+      text: "La biographie et le parcours détaillé seront publiés après validation des informations.",
       image: '',
-      buttonText: 'Lire mon parcours',
+      buttonText: 'Lire le parcours',
       buttonLink: '/a-propos'
     },
     servicesPreview: {
@@ -43,16 +43,11 @@ export default function Home() {
     },
     portfolioPreview: {
       overtitle: 'Portfolio',
-      title: 'Mes Projets Principaux',
-      buttonText: 'Voir Tous Les Projets',
+      title: 'Projets et réalisations',
+      buttonText: 'Voir tous les projets',
       buttonLink: '/portfolio'
     },
-    statistics: [
-      { num: "15+", label: "Années d'expérience" },
-      { num: "50+", label: "Projets réalisés" },
-      { num: "30+", label: "Partenaires mondiaux" },
-      { num: "10+", label: "Pays d'intervention" }
-    ]
+    statistics: []
   });
 
   useEffect(() => {
@@ -105,7 +100,7 @@ export default function Home() {
     <>
       <SEO 
         title="Accueil" 
-        description="Bienvenue sur le portfolio de Bandjim Narbe Narcisse Nasser, expert en conseil stratégique et développement durable." 
+        description="Portfolio professionnel de Mpy Nangkere Bertrand." 
       />
       {/* Hero Section */}
       <section className="relative min-h-screen flex items-center bg-navy overflow-hidden">
@@ -161,8 +156,8 @@ export default function Home() {
                 <div className="absolute inset-0 bg-navy-light z-10 flex items-center justify-center overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-tr from-gold/30 via-transparent to-navy/60 z-20 mix-blend-overlay"></div>
                   <div className="text-gold/10 text-[6rem] sm:text-[8rem] font-serif select-none leading-[0.8] absolute flex flex-col items-center">
-                    <span>BN2</span>
-                    <span className="text-[4rem] sm:text-[5rem] tracking-widest">SMART</span>
+                    <span>MPY</span>
+                    <span className="text-[2.5rem] sm:text-[3rem] tracking-[0.3em]">PORTFOLIO</span>
                   </div>
                   {homeData.hero.image && (
                     <img 
@@ -192,7 +187,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Statistics */}
+      {/* Statistics — displayed only when verified figures exist in the CMS. */}
+      {homeData.statistics.length > 0 && (
       <section className="bg-navy border-t border-white/5 py-16 px-6 lg:px-12 relative z-20">
         <div className="max-w-7xl mx-auto flex flex-wrap lg:flex-nowrap justify-between items-center gap-8 md:gap-16">
           {homeData.statistics.map((stat: any, i: number) => (
@@ -206,6 +202,7 @@ export default function Home() {
           ))}
         </div>
       </section>
+      )}
 
       {/* About Preview */}
       <section className="bg-navy-light py-24 px-6 lg:px-12 border-t border-white/5 relative z-20">
@@ -218,17 +215,23 @@ export default function Home() {
             <h2 className="text-3xl md:text-5xl font-light text-white mb-8 leading-tight">
               {homeData.aboutPreview?.titlePart1 || "Une vision portée par "} <span className="font-semibold text-gold">{homeData.aboutPreview?.titleHighlight || "l'action et l'engagement"}</span>
             </h2>
-            <p className="text-white/80 leading-relaxed text-lg font-light mb-6 italic">
-              {homeData.aboutPreview?.quote}
-            </p>
+            {homeData.aboutPreview?.quote && (
+              <p className="text-white/80 leading-relaxed text-lg font-light mb-6 italic">
+                {homeData.aboutPreview.quote}
+              </p>
+            )}
             <p className="text-white/60 leading-relaxed mb-8 whitespace-pre-wrap">
               {homeData.aboutPreview?.text}
             </p>
             <Button href={homeData.aboutPreview?.buttonLink || "/a-propos"} variant="outline">{homeData.aboutPreview?.buttonText || "Lire mon parcours"}</Button>
           </div>
           <div className="relative">
-            {homeData.aboutPreview?.image && (
-              <img src={homeData.aboutPreview.image} alt="About preview" className="w-full aspect-square object-cover opacity-80" />
+            {homeData.aboutPreview?.image ? (
+              <img src={homeData.aboutPreview.image} alt="Mpy Nangkere Bertrand" className="w-full aspect-square object-cover opacity-80" />
+            ) : (
+              <div className="w-full aspect-square border border-white/10 bg-navy flex items-center justify-center">
+                <span className="text-[10px] uppercase tracking-[0.3em] text-white/30">Visuel à venir</span>
+              </div>
             )}
             <div className="absolute -inset-4 border border-gold/30 -z-10 translate-x-4 translate-y-4 hidden md:block" />
           </div>
@@ -275,7 +278,13 @@ export default function Home() {
               <Link to={`/portfolio/${project.id || ''}`} key={i} className="group relative overflow-hidden block aspect-[4/3] border border-white/5">
                 <div className="absolute inset-0 bg-navy/60 group-hover:bg-navy/20 mix-blend-multiply z-10 transition-colors duration-700" />
                 <div className="absolute inset-0 bg-gradient-to-t from-navy-dark via-navy-dark/40 to-transparent z-10" />
-                <img src={project.img} alt={project.title} className="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-1000" />
+                {project.img ? (
+                  <img src={project.img} alt={project.title} className="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-1000" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-navy-light">
+                    <span className="text-[10px] uppercase tracking-[0.3em] text-white/30">Visuel à venir</span>
+                  </div>
+                )}
                 <div className="absolute bottom-0 left-0 p-8 md:p-12 z-20">
                   <span className="text-gold text-[10px] font-bold tracking-[0.3em] uppercase mb-4 block">{project.tag}</span>
                   <h3 className="text-3xl font-serif text-white leading-tight">{project.title}</h3>

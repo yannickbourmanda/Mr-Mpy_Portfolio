@@ -8,9 +8,9 @@
 
 1. Présentation
 
-Bienvenue sur la plateforme officielle de Mr. Bandjim Narbe Narcisse Nasser.
+Bienvenue sur la plateforme officielle de Mr. Mpy Nangkere Bertrand.
 
-Ce site a été conçu afin de présenter les activités, les projets, les services, les publications ainsi que les actualités de Mr Bandjim Narbe Narcisse Nasser dans une interface moderne, intuitive et entièrement responsive.
+Ce site a été conçu afin de présenter les activités, les projets, les services, les publications ainsi que les actualités de Mr Mpy Nangkere Bertrand dans une interface moderne, intuitive et entièrement responsive.
 
 Le site est compatible avec :
 
@@ -39,7 +39,7 @@ Sur mobile, un menu latéral est utilisé afin d'améliorer l'expérience utilis
 
 3. Page d'accueil
 
-La page d'accueil présente une vue d'ensemble de Mr. Bandjim Narbe Narcisse Nasser.
+La page d'accueil présente une vue d'ensemble de Mr. Mpy Nangkere Bertrand.
 
 Vous y trouverez notamment :
 
@@ -56,7 +56,7 @@ Chaque élément est entièrement interactif.
 
 Cette section présente :
 
-le profil de Mr. Bandjim Narbe Narcisse Nasser ;
+le profil de Mr. Mpy Nangkere Bertrand ;
 Son hisoire ; 
 Ses compétences principales ;
 Ses domaines d'intervention ;
@@ -89,7 +89,7 @@ Les services sont régulièrement mis à jour depuis le panneau d'administration
 
 6. Portfolio
 
-Le Portfolio regroupe l'ensemble des projets réalisés par Mr. Bandjim Narbe Narcisse Nasser.
+Le Portfolio regroupe l'ensemble des projets réalisés par Mr. Mpy Nangkere Bertrand.
 
 Chaque projet comporte :
 
@@ -133,7 +133,7 @@ Les résultats sont affichés instantanément.
 
 7. Blog
 
-Le Blog présente les actualités de Mr. Bandjim Narbe Narcisse Nasser.
+Le Blog présente les actualités de Mr. Mpy Nangkere Bertrand.
 
 Vous y retrouverez notamment :
 
@@ -198,7 +198,7 @@ Le téléchargement s'effectue directement depuis le navigateur.
 
 10. Contact
 
-La page Contact permet d'envoyer un message à Mr. Bandjim Narbe Narcisse Nasser.
+La page Contact permet d'envoyer un message à Mr. Mpy Nangkere Bertrand.
 
 Le formulaire comporte :
 
@@ -279,4 +279,4 @@ actualiser la page en cas de problème de connexion temporaire.
 
 Le Portfolio Professionnel & Blog a été conçu pour offrir une expérience utilisateur moderne, fluide et intuitive.
 
-Grâce à son architecture évolutive, il permet aux visiteurs de découvrir rapidement les activités, les projets, les publications et les actualités de Mr. Bandjim Narbe Narcisse Nasser, tout en offrant un accès simple aux documents et aux informations importantes.
+Grâce à son architecture évolutive, il permet aux visiteurs de découvrir rapidement les activités, les projets, les publications et les actualités de Mr. Mpy Nangkere Bertrand, tout en offrant un accès simple aux documents et aux informations importantes.

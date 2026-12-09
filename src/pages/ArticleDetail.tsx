@@ -16,34 +16,6 @@ export default function ArticleDetail() {
     const fetchArticle = async () => {
       if (!id) return;
       
-      // Check if it's a template first
-      if (id.startsWith('template-art-')) {
-        const defaultArticles = [
-          {
-            id: 'template-art-1',
-            title: "L'Avenir de la Transformation Digitale en Afrique",
-            status: "Publié",
-            categoryId: "Innovation",
-            coverImage: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=800",
-            content: "La transformation digitale est un levier majeur pour le développement économique de l'Afrique. Ce processus inclut de nombreux aspects : les paiements mobiles, l'e-gouvernement et l'éducation technologique. L'adoption rapide des smartphones offre un terreau fertile pour des initiatives numériques ambitieuses et adaptées aux réalités du continent.\n\nEn réunissant le secteur privé et les acteurs publics, l'innovation s'accélère...",
-            galleryImages: []
-          },
-          {
-            id: 'template-art-2',
-            title: "L'importance des Infrastructures Durables",
-            status: "Publié",
-            categoryId: "Infrastructures",
-            coverImage: "https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&q=80&w=800",
-            content: "Pour bâtir l'avenir, les infrastructures doivent répondre aux défis climatiques actuels. Cela implique une phase de conception et de développement très détaillée afin de s'assurer du faible impact environnemental des réalisations. Nous explorerons comment intégrer ces notions dès le montage financier.",
-            galleryImages: []
-          }
-        ];
-        const art = defaultArticles.find(a => a.id === id);
-        if (art) setArticle(art);
-        setIsLoading(false);
-        return;
-      }
-
       try {
         const docRef = doc(db, 'articles', id);
         const docSnap = await getDoc(docRef);

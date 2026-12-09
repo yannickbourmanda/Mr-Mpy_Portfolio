@@ -210,7 +210,7 @@ Exemple
 
 Articles/
 
-Partenariat BN2 SMART/
+Partenariat Exemple/
 
 photo1.webp
 
