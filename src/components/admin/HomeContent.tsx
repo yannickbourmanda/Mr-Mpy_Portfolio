@@ -131,7 +131,10 @@ export default function AdminHomeContent() {
   const handleSave = async () => {
     setIsSubmitting(true);
     try {
-      await setDoc(doc(db, 'homepage', PLATFORM_CONFIG.id), data);
+      await setDoc(doc(db, 'homepage', PLATFORM_CONFIG.id), {
+        ...data,
+        platformId: PLATFORM_CONFIG.id,
+      });
       toast.success("Page d'accueil mise à jour");
     } catch (error) {
       console.error(error);

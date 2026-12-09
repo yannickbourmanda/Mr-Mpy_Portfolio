@@ -3,10 +3,10 @@ import { useParams, Link } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { PLATFORM_CONFIG } from '../config/platform';
+import { isPublishedProject } from '../content/publication';
 import Section from '../components/ui/Section';
 import ReactMarkdown from 'react-markdown';
 import { ArrowLeft, ChevronLeft, ChevronRight, X, ExternalLink } from 'lucide-react';
-import { findLocalProject } from '../content/mpyContent';
 
 export default function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
@@ -17,24 +17,18 @@ export default function ProjectDetail() {
   useEffect(() => {
     const fetchProject = async () => {
       if (!id) return;
-      const localProject = findLocalProject(id);
 
       try {
         const docRef = doc(db, 'projects', id);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
           const data = docSnap.data();
-          if (data.platformId === PLATFORM_CONFIG.id) {
+          if (isPublishedProject(data, PLATFORM_CONFIG.id)) {
             setProject({ id: docSnap.id, ...data });
-          } else if (localProject) {
-            setProject({ ...localProject });
           }
-        } else if (localProject) {
-          setProject({ ...localProject });
         }
       } catch (error) {
         console.error("Error fetching project:", error);
-        if (localProject) setProject({ ...localProject });
       } finally {
         setIsLoading(false);
       }

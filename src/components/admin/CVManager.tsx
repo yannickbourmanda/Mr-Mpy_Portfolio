@@ -22,7 +22,7 @@ export default function CVManager() {
 
   const fetchCV = async () => {
     try {
-      const docSnap = await getDoc(doc(db, 'settings', 'cv'));
+      const docSnap = await getDoc(doc(db, 'settings', PLATFORM_CONFIG.cvDocumentId));
       if (docSnap.exists()) {
         const data = docSnap.data();
         setCv(data.platformId === PLATFORM_CONFIG.id ? data : null);
@@ -75,7 +75,7 @@ export default function CVManager() {
         createdAt: new Date().toISOString()
       };
 
-      await setDoc(doc(db, 'settings', 'cv'), newCvData);
+      await setDoc(doc(db, 'settings', PLATFORM_CONFIG.cvDocumentId), newCvData);
       setCv(newCvData);
       toast.success('CV mis à jour avec succès');
 
@@ -100,7 +100,10 @@ export default function CVManager() {
         await deleteCloudinaryMediaByUrl(cv.url);
       }
       
-      await setDoc(doc(db, 'settings', 'cv'), { deletedAt: new Date().toISOString() }, { merge: false });
+      await setDoc(doc(db, 'settings', PLATFORM_CONFIG.cvDocumentId), {
+        platformId: PLATFORM_CONFIG.id,
+        deletedAt: new Date().toISOString(),
+      }, { merge: false });
       setCv(null);
       toast.success('CV supprimé avec succès');
     } catch (error) {

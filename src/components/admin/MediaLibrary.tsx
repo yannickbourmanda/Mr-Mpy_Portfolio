@@ -6,8 +6,9 @@ import { Search, Upload, Copy, Trash2, ImageIcon, FileText, Video, RefreshCw, Fo
 import { useMedia } from '../../hooks/useMedia';
 import { deleteCloudinaryMedia, uploadToCloudinary } from '../../services/cloudinary';
 import { toast } from 'sonner';
-import { doc, getDocs, collection, updateDoc } from 'firebase/firestore';
+import { doc, getDocs, collection, updateDoc, query, where } from 'firebase/firestore';
 import { db } from '../../config/firebase';
+import { PLATFORM_CONFIG } from '../../config/platform';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function AdminMediaLibrary() {
@@ -56,11 +57,13 @@ export default function AdminMediaLibrary() {
       { name: 'settings', fields: ['logo', 'heroBg', 'contactImage'] },
       { name: 'publications', fields: ['image'] },
       { name: 'about', fields: ['profileImage', 'teamImage', 'signatureImage'] },
-      { name: 'team', fields: ['image'] }
     ];
 
     for (const { name, fields, arrayFields } of collectionsToUpdate) {
-      const querySnapshot = await getDocs(collection(db, name));
+      const querySnapshot = await getDocs(query(
+        collection(db, name),
+        where('platformId', '==', PLATFORM_CONFIG.id),
+      ));
       for (const document of querySnapshot.docs) {
         const data = document.data();
         const updates: any = {};

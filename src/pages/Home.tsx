@@ -8,25 +8,27 @@ import { collection, query, onSnapshot, where, doc, limit } from 'firebase/fires
 import { db } from '../config/firebase';
 import { PLATFORM_CONFIG } from '../config/platform';
 import { SEO } from '../components/SEO';
-import { MPY_HOMEPAGE, MPY_EXPERTISE, MPY_PROJECTS } from '../content/mpyContent';
+import { MPY_HOMEPAGE } from '../content/mpyContent';
 
 export default function Home() {
-  const [featuredProjects, setFeaturedProjects] = useState<any[]>(() => MPY_PROJECTS.slice(0, 2));
-  const [homeServices, setHomeServices] = useState<any[]>(MPY_EXPERTISE);
+  const [featuredProjects, setFeaturedProjects] = useState<any[]>([]);
+  const [homeServices, setHomeServices] = useState<any[]>([]);
   const [homeData, setHomeData] = useState<any>(MPY_HOMEPAGE);
 
   useEffect(() => {
     // Projects
-    const q = query(collection(db, 'projects'), where('platformId', '==', PLATFORM_CONFIG.id));
+    const q = query(
+      collection(db, 'projects'),
+      where('platformId', '==', PLATFORM_CONFIG.id),
+      where('status', '==', 'published'),
+    );
     const unsubscribeProjects = onSnapshot(q, (snapshot) => {
       const projectsData = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data()
       }))
-      .filter((p: any) => p.status !== 'draft')
       .sort((a: any, b: any) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)).slice(0, 2);
-      // Keep the reviewed local content when the CMS collection is empty.
-      if (projectsData.length > 0) setFeaturedProjects(projectsData);
+      setFeaturedProjects(projectsData);
     });
 
     // Home data
@@ -47,12 +49,14 @@ export default function Home() {
     });
 
     // Services
-    const sQuery = query(collection(db, 'services'), where('platformId', '==', PLATFORM_CONFIG.id));
+    const sQuery = query(
+      collection(db, 'services'),
+      where('platformId', '==', PLATFORM_CONFIG.id),
+      where('status', '==', 'active'),
+    );
     const unsubscribeServices = onSnapshot(sQuery, (snapshot) => {
-        const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })).filter((s: any) => s.status === 'active');
-        if (data.length > 0) {
-          setHomeServices(data.sort((a: any, b: any) => (a.order || 0) - (b.order || 0)).slice(0, 8));
-        }
+        const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setHomeServices(data.sort((a: any, b: any) => (a.order || 0) - (b.order || 0)).slice(0, 8));
     });
 
     return () => {
@@ -217,7 +221,7 @@ export default function Home() {
                 <span className="text-[10px] uppercase tracking-[0.3em] text-white/30">Visuel à venir</span>
               </div>
             )}
-            <div className="absolute -inset-4 border border-gold/30 -z-10 translate-x-4 translate-y-4 hidden md:block" />
+            <div className="absolute -inset-4 border border-gold/30 -z-10 translate-x-4 translate-y-4 hidden lg:block" />
           </div>
         </div>
       </section>

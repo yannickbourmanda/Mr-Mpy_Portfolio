@@ -3,7 +3,7 @@ import { MapPin, Phone, Mail, Linkedin, Facebook, MessageCircle, Instagram, Arro
 import Section from '../components/ui/Section';
 import { EmptyState, PageHero } from '../components/ui/Editorial';
 import Button from '../components/ui/Button';
-import { addDoc, collection, serverTimestamp, doc, onSnapshot, query, where } from 'firebase/firestore';
+import { collection, doc, onSnapshot, query, where } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { PLATFORM_CONFIG } from '../config/platform';
 import { toast } from 'sonner';
@@ -98,46 +98,32 @@ export default function Contact() {
       email: formData.get('email') as string || "",
       subject: formData.get('subject') as string || "",
       message: formData.get('message') as string || "",
-      name: `${formData.get('firstName') || ""} ${formData.get('lastName') || ""}`,
-      isRead: false,
-      createdAt: serverTimestamp()
     };
 
     try {
-      // 1. Sauvegarde dans la base de données (CMS)
-      await addDoc(collection(db, 'contact_messages'), data);
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
 
-      // 2. Envoi de l'email automatique via l'API Node.js
-      let emailDelivered = false;
-      try {
-        const response = await fetch('/api/contact', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(data),
-        });
-        emailDelivered = response.ok;
-        if (!response.ok) {
-          console.warn(`Contact email was not sent (HTTP ${response.status}).`);
-        }
-      } catch (emailError) {
-        console.warn('Contact email request failed:', emailError);
+      if (!response.ok && response.status !== 202) {
+        throw new Error(`Contact request failed (HTTP ${response.status})`);
       }
+      const result = await response.json() as { emailSent?: boolean };
 
       // Enregistrer le timestamp pour le rate limiting
       localStorage.setItem('lastContactSubmit', Date.now().toString());
 
-      // Ne jamais annoncer un envoi réussi si la notification email a échoué.
-      if (emailDelivered) {
+      if (result.emailSent) {
         toast.success('Votre message a été transmis avec succès.');
       } else {
         toast.warning("Message enregistré. La notification email n'a pas pu être envoyée.");
       }
       form.reset();
     } catch (error) {
-      console.error(error);
-      toast.error('Une erreur est survenue. Veuillez réessayer.');
+      console.error('Contact submission failed:', error);
+      toast.error("Impossible de confirmer l'enregistrement du message. Veuillez réessayer.");
     } finally {
       setIsSubmitting(false);
     }

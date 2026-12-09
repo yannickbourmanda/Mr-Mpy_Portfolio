@@ -7,24 +7,26 @@ import { collection, query, onSnapshot, where } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { PLATFORM_CONFIG } from '../config/platform';
 import { SEO } from '../components/SEO';
-import { MPY_PROJECTS } from '../content/mpyContent';
 
 export default function Portfolio() {
-  const [projects, setProjects] = useState<any[]>(MPY_PROJECTS);
+  const [projects, setProjects] = useState<any[]>([]);
   const [activeCategory, setActiveCategory] = useState('Tous');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
-    const q = query(collection(db, 'projects'), where('platformId', '==', PLATFORM_CONFIG.id));
+    const q = query(
+      collection(db, 'projects'),
+      where('platformId', '==', PLATFORM_CONFIG.id),
+      where('status', '==', 'published'),
+    );
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const projectsData = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data()
       }))
-      .filter((p: any) => p.status !== 'draft')
       .sort((a: any, b: any) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
-      if (projectsData.length > 0) setProjects(projectsData);
+      setProjects(projectsData);
       setIsLoading(false);
     });
 

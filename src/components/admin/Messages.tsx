@@ -12,7 +12,10 @@ export default function AdminMessages() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const q = query(collection(db, 'contact_messages'));
+    const q = query(
+      collection(db, 'contact_messages'),
+      where('platformId', '==', PLATFORM_CONFIG.id),
+    );
     
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const messagesData = snapshot.docs.map(doc => ({

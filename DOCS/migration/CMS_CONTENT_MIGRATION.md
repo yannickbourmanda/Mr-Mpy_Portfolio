@@ -1,179 +1,98 @@
 # CMS Content Migration
 
-**Phase:** 4
-**Scope:** How content moves from the pre-migration site to the Mpy Nangkere Bertrand platform, how the CMS is scoped, and what the site renders when data is missing.
+**Phase:** 5 — CMS integration, validation and testing
+**Platform ID:** `portfolio-mpy-nangkere-bertrand`
+**Previous platform ID:** `portfolio-narcisse`
 
----
+## 1. CMS schema and public reads
 
-## 1. Platform identity
+Public CMS-managed pages now read Firestore as their authority. Local content is not used as a fallback for projects, articles, services, timeline, skills, languages, or publications, so deleting or unpublishing a CMS record cannot leave a hidden static copy on the public site. The homepage retains its reviewed Mpy identity copy while CMS data loads.
 
-| Item | Value |
-|------|-------|
-| Platform ID | `portfolio-mpy-nangkere-bertrand` |
-| Previous ID | `portfolio-narcisse` |
-| Config file | `src/config/platform.ts` |
+| Collection/document | Document ID | Public access rule |
+|---|---|---|
+| `homepage` | `portfolio-mpy-nangkere-bertrand` | Platform-keyed singleton |
+| `about` | `portfolio-mpy-nangkere-bertrand` | Platform-keyed singleton |
+| `contact_page` | `portfolio-mpy-nangkere-bertrand` | Platform-keyed singleton |
+| `settings` | `portfolio-mpy-nangkere-bertrand` | Platform-keyed public site settings |
+| `settings` CV record | `portfolio-mpy-nangkere-bertrand-cv` | Separate platform-keyed CV record |
+| `projects` | Auto/document ID | Mpy platform and `status == published` |
+| `articles` | Auto/document ID | Mpy platform and `status in [Publié, published]` |
+| `services` | Auto/document ID | Mpy platform and `status == active` |
+| `publications` | Auto/document ID | Mpy platform and `status == published` |
+| `timeline`, `skills`, `languages`, `social_links` | Auto/document ID | Mpy platform ID |
+| `categories`, `media`, `activities` | Auto/document ID | Administrator-only, Mpy platform ID |
+| `contact_messages` | Auto/document ID | Administrator-only; written only by the validated server API |
 
-Every Firestore read/write is now keyed by `platformId` or by a document id equal to the platform id. The previous person's records are **not deleted**; they are simply no longer queried.
+Public detail routes apply the same platform/status checks as their listings. A draft, missing-status record, foreign-platform record, or invalid ID renders as not found. Firestore rules deny public access to drafts, private media, contact messages, activities and administrator collections. The server-side projects endpoint is fixed to the Mpy platform and published status; the social webhook is constrained to Mpy and creates drafts.
 
----
+## 2. Platform scoping and prior-owner preservation
 
-## 2. Collection and field map
+- Public collection queries include `platformId == PLATFORM_CONFIG.id`; singleton reads use the Mpy platform document ID.
+- Admin collection queries, media lookups, contact-message lists and CMS updates are scoped to Mpy. Detail edits verify the target record belongs to this platform before writing.
+- The CV uses `settings/portfolio-mpy-nangkere-bertrand-cv`, not the former shared `settings/cv`.
+- New Cloudinary uploads use a `portfolio-mpy-nangkere-bertrand/` folder namespace. Destructive server routes require Mpy media metadata and reject identifiers outside that namespace.
+- Contact messages are no longer created directly from an anonymous browser write. The API validates, rate-limits and persists them using Firebase Admin.
+- `firebase.json` no longer names the previous owner's Firestore database. No previous-owner documents or external assets were deleted or migrated.
 
-| Collection / doc | Document id | Consumed by | Key fields | Empty behaviour |
-|------------------|-------------|-------------|------------|-----------------|
-| `homepage` | `portfolio-mpy-nangkere-bertrand` | `Home.tsx` | `hero.*`, `hero.roles[]`, `aboutPreview.*`, `servicesPreview.*`, `portfolioPreview.*`, `statistics[]` | Defaults from component state; statistics band hidden |
-| `about` | `portfolio-mpy-nangkere-bertrand` | `About.tsx`, `Footer.tsx` | `headline`, `title`, `biography`, `description`, `vision`, `mission`, `skillsIntroduction`, `profileImage`, `signatureImage`, `signatureText` | `EmptyState`; portrait frame; italic name signature |
-| `timeline` | auto | `About.tsx` | `platformId`, `type` (`experience`/`education`), `startDate`, `endDate`, `title`, `company`, `status`, `description`, `result`, `order` | Empty state for experience and education |
-| `skills` | auto | `About.tsx` | `platformId`, `name`, `order` | Empty state |
-| `languages` | auto | `About.tsx` | `platformId`, `name`, `order` | Empty state |
-| `projects` | auto | `Home.tsx`, `Portfolio.tsx`, `ProjectDetail.tsx` | `platformId`, `title`, `description`, `objectives`, `methodology`, `results`, `categoryId`, `status`, `coverImage`, `createdAt` | "Visuel à venir"; empty state |
-| `services` | auto | `Home.tsx`, `Services.tsx` | `platformId`, `title`, `description`/`desc`, `iconName`, `status`, `order` | Empty state |
-| `publications` | auto | `Services.tsx`, `PublicationDetail.tsx` | `platformId`, `title`, `category`, `date`, `author`, `shortDescription`, `image`, `status`, `order` | Empty state |
-| `articles` | auto | `Blog.tsx`, `ArticleDetail.tsx` | `platformId`, `title`, `content`, `coverImage`, `categoryId`, `status`, `createdAt` | Empty state |
-| `contact_page` | `portfolio-mpy-nangkere-bertrand` | `Contact.tsx`, `Footer.tsx`, `Navbar.tsx` | `title`, `description`, `address`, `phone`, `email`, `responseTime` | Coordinates empty state; form still usable |
-| `social_links` | auto | `Contact.tsx`, `Footer.tsx` | `platformId`, `platform`, `url`, `location` (`contact`/`footer`/`both`), `order` | Icons hidden |
-| `settings` | `portfolio-mpy-nangkere-bertrand` | `Navbar.tsx`, `Footer.tsx` | `logo`, `siteTitle`, `linkedin`, `twitter` | Text wordmark |
-| `settings/cv` | `cv` | `About.tsx` | `platformId`, `url`, `publicId`, `filename` | CV button hidden unless `platformId` matches |
+Legacy documents without the Mpy `platformId` remain untouched and invisible under these rules. Rules have **not** been deployed or tested against an emulator; existing deployment configuration and data therefore need owner review before rollout.
 
----
+## 3. Seed content review
 
-## 3. Critical change: platform scoping of shared collections
+The current source is `src/content/mpyContent.ts`; the create-only seed implementation is `scripts/seed-mpy-content.ts`. The legacy `DOCS/migration/cms-seed/verified-facts.json` and its old import instructions are not the executable migration path and must not be used to overwrite CMS records.
 
-### Problem found in Phase 4
+The offline plan contains **16 documents** in eight collections:
 
-`timeline`, `skills`, `languages`, `social_links` and `settings/cv` were read **without a platform filter**. After the Phase 3 identity change, the previous person's biography fragments, skills, social links and CV could still render on Mpy's public site.
+- Four singleton documents: homepage, about, settings and contact page.
+- One Hope Givers project, explicitly attributed to M2E Polytechnique and marked published because S3 supports the relationship. No personal construction claim, budget, client testimonial or outcome is added.
+- Two dated event timeline records: ENSTP panel and TEDxMoursal.
+- Four unpublished, unattributed article-topic proposals.
+- Five CMS categories (four article-topic categories and one project category).
 
-### Fix applied
+Unverified expertise, focus areas, skills, language proficiency, publications, statistics, social links and owner contact details remain empty. The four topic proposals have a blank author, `Brouillon` status, no artificial historical date, and text stating that no article has been written or approved.
 
-| Surface | Before | After |
-|---------|--------|-------|
-| `About.tsx` timeline | `collection('timeline')` | `where('platformId', '==', PLATFORM_CONFIG.id)` |
-| `About.tsx` skills | `collection('skills')` | `where('platformId', '==', PLATFORM_CONFIG.id)` |
-| `About.tsx` languages | `collection('languages')` | `where('platformId', '==', PLATFORM_CONFIG.id)` |
-| `About.tsx` CV | any `settings/cv` | only if `cv.platformId === PLATFORM_CONFIG.id` |
-| `Contact.tsx` social | `collection('social_links')` | `where('platformId', '==', PLATFORM_CONFIG.id)` |
-| `Footer.tsx` social | `collection('social_links')` | `where('platformId', '==', PLATFORM_CONFIG.id)` |
-| Admin `About.tsx` | global reads/writes | platform-scoped reads, `platformId` written |
-| Admin `ContactManager.tsx` | global socials | platform-scoped, `platformId` written |
-| Admin `FooterManager.tsx` | global socials | platform-scoped, `platformId` written |
-| Admin `CVManager.tsx` | CV without scope | writes `platformId` |
+### Safe seed modes
 
-### Consequence
-
-Legacy documents that have no `platformId` are invisible to the public site. They remain in Firestore for audit. To re-publish any of them for Mpy, the owner must edit and save the entry through the admin, which adds the correct `platformId`.
-
----
-
-## 4. Seed content
-
-A verified-only seed lives at:
-
-```
-DOCS/migration/cms-seed/verified-facts.json
+```powershell
+npm run seed:content -- --plan
+npm run seed:content -- --dry-run
+npm run seed:content -- --confirm
 ```
 
-It contains:
+- `--plan` is offline and performs no Firebase access.
+- `--dry-run` requires an explicit `FIREBASE_PROJECT_ID` and Firebase Admin credentials; it reads target documents but writes nothing.
+- `--confirm` is the explicit create-only write mode. Existing documents are skipped, never merged or overwritten. A batch `create` fails rather than overwriting a document that appears after inspection.
+- Both live modes print target Firebase project, Firestore database, Mpy platform ID, create/update/skip counts, unpublished-draft count and affected collections before any write.
+- The seed refuses the known previous-owner database ID. `VITE_FIREBASE_PROJECT_ID` is not accepted as a seed target.
 
-- one `homepage` document with hero roles (`Ingénieur`, `Entrepreneur`, `Fondateur de M2E`, `Enseignant à l'ENSTP`);
-- one `about` document with a biography built only from S1–S3;
-- three `timeline` entries (ENSTP panel, TEDxMoursal, Hope Givers project);
-- one `projects` entry (Hope Givers Conference Center);
-- empty `services`, `publications`, `articles`, `skills`, `languages`, `social_links`.
+**Executed result:** offline `--plan` only. It proposed 16 creates, 0 updates, 4 drafts and eight collections. Existing-document skip count is unknown because no live read was authorized or performed. No live seed, emulator seed, or production write occurred.
 
-Each entry carries `sourceId` / `sourceUrl` for audit. These fields are ignored by the UI but preserved in Firestore.
+## 4. Draft and publication lifecycle
 
-### Import procedure (Admin SDK)
+Public article listing uses the exact published status values accepted by the existing CMS (`Publié` and `published`); project and publication lists require `published`; services require `active`. Client detail checks and Firestore rules mirror those requirements. Admin article/project/publication edits verify platform ownership, and admin save controls continue using existing CMS components.
 
-1. Create a service account in the target Firebase project and download the key **outside the repository**.
-2. Run a one-off Node script with `firebase-admin`:
+Automated tests cover platform/status guards and seed create-only/idempotent planning. They do not execute the full authenticated CMS lifecycle (create, save, edit, preview, publish, unpublish and delete/archive) because no authorized Firebase admin account or emulator is available. Firebase rules have not been deployed, so the lifecycle still requires a staging integration test.
 
-```js
-import { initializeApp, cert } from 'firebase-admin/app';
-import { getFirestore, Timestamp } from 'firebase-admin/firestore';
-import seed from './DOCS/migration/cms-seed/verified-facts.json' assert { type: 'json' };
+## 5. Contact workflow
 
-initializeApp({ credential: cert(process.env.GOOGLE_APPLICATION_CREDENTIALS) });
-const db = getFirestore();
+The browser sends the contact payload only to `/api/contact`. The endpoint validates it with Zod, enforces a server-side five-per-ten-minute per-instance rate limit, checks the Mpy platform ID, persists the record through Firebase Admin, then attempts Resend delivery. It returns `200` with `emailSent: true` only when Resend accepts the send; if message persistence succeeds but mail configuration/provider delivery fails, it returns `202` and the UI accurately warns that the message was saved but email notification was not sent. Persistence failures return an error. Contact contents are not logged. The in-memory limiter is not a globally distributed limit across serverless instances.
 
-const { documents } = seed;
-await db.doc(`homepage/${documents.homepage._id}`).set(documents.homepage, { merge: true });
-await db.doc(`about/${documents.about._id}`).set(documents.about, { merge: true });
+Client-side required/email checks, honeypot, minimum form delay and a local cooldown remain. Automated tests cover invalid and foreign-platform requests, server rate limiting, persistence/provider-failure outcomes and API status handling. No authorized Resend configuration was used; successful email delivery is **not verified**. Recipient/sender configuration and Firebase Admin credentials remain required.
 
-for (const item of documents.timeline) {
-  const { _id, ...data } = item;
-  await db.collection('timeline').doc(_id || undefined).set(data);
-}
-for (const item of documents.projects) {
-  const { _id, ...data } = item;
-  await db.collection('projects').doc(_id || undefined).set({
-    ...data,
-    createdAt: Timestamp.now(),
-  });
-}
-```
+## 6. Admin workflow and remaining limitations
 
-3. Do **not** import the `$comment`, `sources`, `excludedByDesign` or `platformId` top-level keys as documents.
-4. Verify each page renders the seeded content and no legacy content.
+The existing administrator components remain in place for homepage, biography, timeline, expertise/services, projects, articles, publications, media, contact, social links, CV and messages. Firestore rules restrict CMS writes and private reads to an administrator whose user record has `role == admin`, and platform records are additionally scoped to Mpy.
 
-> No import is attempted in this phase: there are no live credentials and no owner authorisation to write to the production database.
+The application type-check and production build pass; focused automated tests pass. A browser smoke test covered all eight mapped public views at desktop, tablet and mobile widths and found no horizontal overflow after correcting a tablet-only homepage decoration. The test rendered neutral/empty CMS states because the configured `demo-mpy` Firestore endpoint was unavailable.
 
----
+Not verified in this environment:
 
-## 5. What stays empty, deliberately
+- Firebase rules syntax/runtime against the emulator or live Firestore.
+- Login, administrator CRUD/persistence, non-admin denial, media upload, or publication lifecycle with real accounts.
+- Live target project/database identity, live seed counts, Resend delivery, Cloudinary operations, or production deployment.
+- Full visual regression of populated CMS content.
 
-| Section | Reason |
-|---------|--------|
-| Services / expertise (8 areas) | No verified expertise list |
-| Publications | No verifiable bibliography |
-| Skills | No verified skill list |
-| Languages | No verified language list |
-| Statistics | No verified figures |
-| Contact details | Owner has not supplied them |
-| Social links | Owner has not supplied them |
-| Portrait, logo, signature, CV | Owner assets missing |
+No deployment, live seed, backup overwrite, or external-account operation was performed. Before proceeding, the owner must identify and authorize the Mpy Firebase project/database, supply Admin credentials, confirm Resend and Cloudinary configuration, and provide outstanding owner assets and contact details.
 
-The UI renders honest, neutral placeholders for every one of these.
+## 7. Rollback
 
----
-
-## 6. Admin workflow after migration
-
-1. Sign in to `/admin`.
-2. Every editable collection now writes `platformId = portfolio-mpy-nangkere-bertrand`.
-3. Content added today appears on the public site immediately (subject to `status`).
-4. Deleting a timeline/skill/language/social entry only affects the current platform.
-5. The CV manager writes `platformId`; an older unscoped CV stays hidden until re-uploaded.
-
----
-
-## 7. Content QA checklist
-
-- [ ] `homepage` hero roles contain only verified descriptors.
-- [ ] `about.biography` contains no degree, ONIC-T number, ONAPE or MeeGoPad claim.
-- [ ] `timeline` entries each have a `sourceUrl`.
-- [ ] `projects` entry is described at organisation level (M2E), not as a personal build.
-- [ ] No `services` entry exists without an owner-approved description.
-- [ ] No social link points to another person's profile.
-- [ ] `settings/cv.platformId` matches the platform before the CV button appears.
-- [ ] No legacy document is visible in the public UI.
-- [ ] All images have known rights (`ASSET_AND_MEDIA_INVENTORY.md`).
-- [ ] Every empty section shows the intended empty state, not a blank gap.
-
----
-
-## 8. Rollback
-
-| Scenario | Action |
-|----------|--------|
-| Seeded content is wrong | Delete the seeded docs by id; the UI returns to empty states |
-| Admin scoping breaks a workflow | Revert the Phase 4 commit; legacy behaviour returns |
-| Need the previous portfolio | Change `PLATFORM_CONFIG.id` back to `portfolio-narcisse`; no data was deleted |
-| Accidental public leak of legacy data | Re-apply the `platformId` filters; verify with a logged-out browser |
-
----
-
-## 9. Known limitations
-
-- Firestore rules must allow the new equality queries. No composite index is required because sorting happens client-side.
-- The seed script is documentation, not an executed migration. It has not been run against a live project.
-- `settings/cv` remains a single global document; scoping is enforced by a `platformId` field rather than by document id.
+The seed does not overwrite existing records; any documents it creates can be removed by their explicit IDs after review. Do not switch `PLATFORM_CONFIG.id` back to the previous owner. Do not deploy the revised Firestore/Storage rules until the target Firebase project and administrator access have been independently confirmed.

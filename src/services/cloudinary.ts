@@ -1,5 +1,6 @@
 import { auth, db } from '../config/firebase';
-import { collection, addDoc, serverTimestamp, doc, deleteDoc, getDocs, query, where, updateDoc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, doc, deleteDoc, getDoc, getDocs, query, where, updateDoc } from 'firebase/firestore';
+import { PLATFORM_CONFIG } from '../config/platform';
 
 async function authorizationHeaders(): Promise<Record<string, string>> {
   const token = await auth.currentUser?.getIdToken();
@@ -20,6 +21,7 @@ export interface CloudinaryMedia {
   createdAt: any;
   folder: string;
   name: string; // to keep original name
+  platformId: string;
   // Legacy fields so the UI doesn't crash if it expects them
   url?: string;
   type?: string;
@@ -46,6 +48,9 @@ export const uploadToCloudinary = async (
   let cleanFolder = folder.replace(/^\/|\/$/g, '').trim() || 'Media';
   // Cloudinary doesn't like certain characters in folder names
   cleanFolder = cleanFolder.replace(/[?&#%<>\\ \:]/g, '_');
+  if (cleanFolder !== PLATFORM_CONFIG.id && !cleanFolder.startsWith(`${PLATFORM_CONFIG.id}/`)) {
+    cleanFolder = `${PLATFORM_CONFIG.id}/${cleanFolder}`;
+  }
   formData.append('folder', cleanFolder);
 
   return new Promise((resolve, reject) => {
@@ -76,6 +81,7 @@ export const uploadToCloudinary = async (
             createdAt: serverTimestamp(),
             folder: cleanFolder,
             name: file.name,
+            platformId: PLATFORM_CONFIG.id,
             
             // Legacy fallbacks
             url: response.secure_url,
@@ -104,69 +110,64 @@ export const uploadToCloudinary = async (
 };
 
 export const deleteCloudinaryMedia = async (id: string, publicId?: string) => {
-  try {
-    if (publicId) {
-      try {
-        await fetch('/api/cloudinary/delete', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', ...(await authorizationHeaders()) },
-          body: JSON.stringify({ publicId })
-        });
-      } catch (e) {
-        console.warn("Could not delete from Cloudinary server-side:", e);
-      }
-    }
-    await deleteDoc(doc(db, 'media', id));
-  } catch (error) {
-    console.error('Error deleting media by id:', error);
+  const metadata = await getDoc(doc(db, 'media', id));
+  if (!metadata.exists() || metadata.data().platformId !== PLATFORM_CONFIG.id) {
+    throw new Error('Media record not found for this platform.');
   }
+
+  if (publicId) {
+    const response = await fetch('/api/cloudinary/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(await authorizationHeaders()) },
+      body: JSON.stringify({ publicId })
+    });
+    if (!response.ok) throw new Error(`Cloudinary deletion failed (HTTP ${response.status}).`);
+  }
+
+  await deleteDoc(doc(db, 'media', id));
 };
 
 export const renameCloudinaryFolder = async (oldFolder: string, newFolder: string) => {
-    // 1. Update all media documents in Firestore that have this folder
-    const q = query(collection(db, 'media'), where('folder', '>=', oldFolder), where('folder', '<', oldFolder + '\uf8ff'));
-    const snapshot = await getDocs(q);
-    
-    const updates = snapshot.docs.map(async (document) => {
-        const data = document.data();
-        if (data.folder === oldFolder || data.folder.startsWith(oldFolder + '/')) {
-            const updatedFolder = data.folder.replace(oldFolder, newFolder);
-            await updateDoc(doc(db, 'media', document.id), { folder: updatedFolder });
-        }
-    });
-    
-    await Promise.all(updates);
-    
-    // Note: Actually moving assets in Cloudinary requires Admin API which we do via our custom backend route if configured.
-    try {
-      await fetch('/api/cloudinary/rename-folder', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(await authorizationHeaders()) },
-        body: JSON.stringify({ oldFolder, newFolder })
-      });
-    } catch(e) {
-      console.warn("Could not rename folder on Cloudinary server-side:", e);
-    }
+  const normalizeFolder = (value: string) => value
+    .replace(/^\/|\/$/g, '')
+    .trim()
+    .replace(/[?&#%<>\\ \:]/g, '_');
+  oldFolder = normalizeFolder(oldFolder);
+  newFolder = normalizeFolder(newFolder);
+
+  const snapshot = await getDocs(query(collection(db, 'media'), where('platformId', '==', PLATFORM_CONFIG.id)));
+  const matchingDocs = snapshot.docs.filter((document) => {
+    const folder = document.data().folder;
+    return typeof folder === 'string'
+      && (folder === oldFolder || folder.startsWith(`${oldFolder}/`));
+  });
+  if (matchingDocs.length === 0) return;
+
+  const response = await fetch('/api/cloudinary/rename-folder', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(await authorizationHeaders()) },
+    body: JSON.stringify({ oldFolder, newFolder })
+  });
+  if (!response.ok) throw new Error(`Cloudinary folder rename failed (HTTP ${response.status}).`);
+
+  const updates = matchingDocs.map(async (document) => {
+    const updatedFolder = document.data().folder.replace(oldFolder, newFolder);
+    await updateDoc(doc(db, 'media', document.id), { folder: updatedFolder });
+  });
+  await Promise.all(updates);
 };
 
 export const deleteCloudinaryMediaByUrl = async (url: string) => {
-  try {
-    const q = query(collection(db, 'media'), where('secure_url', '==', url));
-    const snapshot = await getDocs(q);
-    
-    if (!snapshot.empty) {
-      for (const docSnapshot of snapshot.docs) {
-        await deleteCloudinaryMedia(docSnapshot.id, docSnapshot.data().public_id);
-      }
-    } else {
-      // Check legacy url
-      const q2 = query(collection(db, 'media'), where('url', '==', url));
-      const snap2 = await getDocs(q2);
-      for (const d of snap2.docs) {
-        await deleteCloudinaryMedia(d.id, d.data().public_id);
-      }
-    }
-  } catch (error) {
-    console.error('Error deleting image by url:', error);
+  const findByUrl = async (field: 'secure_url' | 'url') => getDocs(query(
+    collection(db, 'media'),
+    where('platformId', '==', PLATFORM_CONFIG.id),
+    where(field, '==', url),
+  ));
+
+  let snapshot = await findByUrl('secure_url');
+  if (snapshot.empty) snapshot = await findByUrl('url');
+
+  for (const media of snapshot.docs) {
+    await deleteCloudinaryMedia(media.id, media.data().public_id);
   }
 };

@@ -7,7 +7,6 @@ import { collection, query, onSnapshot, where } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { PLATFORM_CONFIG } from '../config/platform';
 import { SEO } from '../components/SEO';
-import { MPY_EXPERTISE } from '../content/mpyContent';
 
 const IconRenderer = ({ name, size = 48, className = "", strokeWidth = 1 }: { name: string, size?: number, className?: string, strokeWidth?: number }) => {
   const IconComponent = (LucideIcons as any)[name] || LucideIcons.Target;
@@ -15,21 +14,29 @@ const IconRenderer = ({ name, size = 48, className = "", strokeWidth = 1 }: { na
 };
 
 export default function Services() {
-  const [services, setServices] = useState<any[]>(MPY_EXPERTISE);
+  const [services, setServices] = useState<any[]>([]);
   const [publications, setPublications] = useState<any[]>([]);
 
   useEffect(() => {
-    const qServices = query(collection(db, 'services'), where('platformId', '==', PLATFORM_CONFIG.id));
+    const qServices = query(
+      collection(db, 'services'),
+      where('platformId', '==', PLATFORM_CONFIG.id),
+      where('status', '==', 'active'),
+    );
     const unsubServices = onSnapshot(qServices, (snapshot) => {
       const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      const active = data.filter((s: any) => s.status !== 'inactive').sort((a: any, b: any) => (a.order || 0) - (b.order || 0));
-      if (active.length > 0) setServices(active);
+      const active = data.sort((a: any, b: any) => (a.order || 0) - (b.order || 0));
+      setServices(active);
     });
 
-    const qPubs = query(collection(db, 'publications'), where('platformId', '==', PLATFORM_CONFIG.id));
+    const qPubs = query(
+      collection(db, 'publications'),
+      where('platformId', '==', PLATFORM_CONFIG.id),
+      where('status', '==', 'published'),
+    );
     const unsubPubs = onSnapshot(qPubs, (snapshot) => {
       const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setPublications(data.filter((p: any) => p.status === 'published').sort((a: any, b: any) => (a.order || 0) - (b.order || 0)));
+      setPublications(data.sort((a: any, b: any) => (a.order || 0) - (b.order || 0)));
     });
 
     return () => {

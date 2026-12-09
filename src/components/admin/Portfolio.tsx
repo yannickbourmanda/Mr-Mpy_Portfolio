@@ -4,6 +4,7 @@ import { logActivity } from '../../services/activityService';
 import { collection, query, onSnapshot, doc, deleteDoc, addDoc, updateDoc, serverTimestamp, where, getDoc, Timestamp } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { PLATFORM_CONFIG } from '../../config/platform';
+import { isPlatformRecord } from '../../content/publication';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Trash2, Edit, Plus, Search } from 'lucide-react';
@@ -57,7 +58,11 @@ export default function AdminPortfolio() {
     if (!window.confirm('Voulez-vous vraiment supprimer ce projet ?')) return;
     try {
       const projectDoc = await getDoc(doc(db, 'projects', id));
-      const projectName = projectDoc.exists() ? projectDoc.data()?.title || id : id;
+      if (!projectDoc.exists() || !isPlatformRecord(projectDoc.data(), PLATFORM_CONFIG.id)) {
+        toast.error('Projet introuvable pour cette plateforme');
+        return;
+      }
+      const projectName = projectDoc.data()?.title || id;
       
             const pData = projectDoc.data();
       if (pData?.coverImage) {
@@ -111,9 +116,17 @@ export default function AdminPortfolio() {
       }
 
       if (editingProject) {
+        const existing = await getDoc(doc(db, 'projects', editingProject.id));
+        if (!existing.exists() || !isPlatformRecord(existing.data(), PLATFORM_CONFIG.id)) {
+          throw new Error('Projet introuvable pour cette plateforme');
+        }
         if (editingProject.title && editingProject.title !== projectData.title) {
           const { renameCloudinaryFolder } = await import('../../services/cloudinary');
-          await renameCloudinaryFolder(`projects/${editingProject.title}`, `projects/${projectData.title}`);
+          const projectFolder = `${PLATFORM_CONFIG.id}/projects`;
+          await renameCloudinaryFolder(
+            `${projectFolder}/${editingProject.title}`,
+            `${projectFolder}/${projectData.title}`,
+          );
         }
         await updateDoc(doc(db, 'projects', editingProject.id), projectData);
         await logActivity('UPDATE', 'PROJECT', projectData.title as string || 'Projet inconnu');

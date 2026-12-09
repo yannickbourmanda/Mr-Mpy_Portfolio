@@ -7,6 +7,7 @@ import { collection, query, onSnapshot, where } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { PLATFORM_CONFIG } from '../config/platform';
 import { SEO } from '../components/SEO';
+import { isPublishedArticle, PUBLISHED_ARTICLE_STATUSES } from '../content/publication';
 
 const plainText = (html?: string) => (html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -30,7 +31,11 @@ export default function Blog() {
   const [activeCategory, setActiveCategory] = useState('Tous');
 
   useEffect(() => {
-    const q = query(collection(db, 'articles'), where('platformId', '==', PLATFORM_CONFIG.id));
+    const q = query(
+      collection(db, 'articles'),
+      where('platformId', '==', PLATFORM_CONFIG.id),
+      where('status', 'in', [...PUBLISHED_ARTICLE_STATUSES]),
+    );
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const articlesData = snapshot.docs.map(doc => ({
         id: doc.id,
@@ -47,7 +52,7 @@ export default function Blog() {
     return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   };
 
-  const publishedArticles = articles.filter(article => article.status === 'Publié' || !article.status);
+  const publishedArticles = articles.filter((article) => isPublishedArticle(article, PLATFORM_CONFIG.id));
   const categories = ['Tous', ...Array.from(new Set(publishedArticles.map((p: any) => p.categoryId).filter(Boolean)))];
 
   const searchedArticles = publishedArticles.filter(article => {

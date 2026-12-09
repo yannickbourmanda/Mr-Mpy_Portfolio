@@ -77,7 +77,10 @@ export default function AdminAbout() {
   const handleSaveAbout = async () => {
     setIsSubmitting(true);
     try {
-      await setDoc(doc(db, 'about', PLATFORM_CONFIG.id), data);
+      await setDoc(doc(db, 'about', PLATFORM_CONFIG.id), {
+        ...data,
+        platformId: PLATFORM_CONFIG.id,
+      });
       toast.success('Section À Propos mise à jour');
     } catch (error) {
       console.error(error);

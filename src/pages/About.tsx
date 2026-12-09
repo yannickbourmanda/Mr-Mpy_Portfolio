@@ -7,23 +7,18 @@ import { PLATFORM_CONFIG } from '../config/platform';
 import { Button } from '@/components/ui/button';
 import { CVModal } from '../components/CVModal';
 import { FileText } from 'lucide-react';
-import { MPY_ABOUT, MPY_TIMELINE, MPY_SKILLS, MPY_LANGUAGES } from '../content/mpyContent';
 
 export default function About() {
-  const [data, setData] = useState<any>(MPY_ABOUT);
-  const [timeline, setTimeline] = useState<any[]>(MPY_TIMELINE);
-  const [skills, setSkills] = useState<any[]>(
-    MPY_SKILLS.map((name, i) => ({ id: `local-skill-${i}`, name, order: i }))
-  );
-  const [languages, setLanguages] = useState<any[]>(
-    MPY_LANGUAGES.map((name, i) => ({ id: `local-language-${i}`, name, order: i }))
-  );
+  const [data, setData] = useState<any>({});
+  const [timeline, setTimeline] = useState<any[]>([]);
+  const [skills, setSkills] = useState<any[]>([]);
+  const [languages, setLanguages] = useState<any[]>([]);
   const [cvData, setCvData] = useState<any>(null);
   const [isCVModalOpen, setIsCVModalOpen] = useState(false);
 
   useEffect(() => {
     // Fetch CV
-    const unsubCV = onSnapshot(doc(db, 'settings', 'cv'), (docSnap) => {
+    const unsubCV = onSnapshot(doc(db, 'settings', PLATFORM_CONFIG.cvDocumentId), (docSnap) => {
       if (docSnap.exists()) {
         const cv = docSnap.data();
         // Only the CV explicitly attached to this platform may be published.
@@ -37,18 +32,16 @@ export default function About() {
     const docRef = doc(db, 'about', PLATFORM_CONFIG.id);
     const unsubscribeAbout = onSnapshot(docRef, (docSnap) => {
       if (docSnap.exists()) {
-        setData((prev: any) => ({ ...prev, ...docSnap.data() }));
-      }
+        setData(docSnap.data());
+      } else setData({});
     });
 
     // Fetch Timeline
     const qTimeline = query(collection(db, 'timeline'), where('platformId', '==', PLATFORM_CONFIG.id));
     const unsubscribeTimeline = onSnapshot(qTimeline, (snapshot) => {
-      if (!snapshot.empty) {
-        const tData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
-          .sort((a: any, b: any) => a.order - b.order);
-        setTimeline(tData);
-      }
+    const tData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a: any, b: any) => a.order - b.order);
+    setTimeline(tData);
     });
 
     // Fetch Skills
@@ -56,7 +49,7 @@ export default function About() {
     const unsubscribeSkills = onSnapshot(qSkills, (snapshot) => {
       const sData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
         .sort((a: any, b: any) => a.order - b.order);
-      if (sData.length > 0) setSkills(sData);
+      setSkills(sData);
     });
 
     // Fetch Languages
@@ -64,7 +57,7 @@ export default function About() {
     const unsubscribeLanguages = onSnapshot(qLanguages, (snapshot) => {
       const lData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
         .sort((a: any, b: any) => a.order - b.order);
-      if (lData.length > 0) setLanguages(lData);
+      setLanguages(lData);
     });
 
     return () => {

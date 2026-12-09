@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
+import { collection, query, orderBy, onSnapshot, where } from 'firebase/firestore';
 import { db } from '../config/firebase';
+import { PLATFORM_CONFIG } from '../config/platform';
 import { CloudinaryMedia } from '../services/cloudinary';
 
 export function useMedia() {
@@ -8,7 +9,11 @@ export function useMedia() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const q = query(collection(db, 'media'), orderBy('createdAt', 'desc'));
+    const q = query(
+      collection(db, 'media'),
+      where('platformId', '==', PLATFORM_CONFIG.id),
+      orderBy('createdAt', 'desc'),
+    );
     
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const files: CloudinaryMedia[] = [];

@@ -44,7 +44,10 @@ export default function AdminDashboard() {
       setStats(prev => ({ ...prev, publications: snapshot.size }));
     });
 
-    const qMessages = query(collection(db, 'contact_messages'));
+    const qMessages = query(
+      collection(db, 'contact_messages'),
+      where('platformId', '==', PLATFORM_CONFIG.id),
+    );
     const unsubMessages = onSnapshot(qMessages, (snapshot) => {
       let unreadCount = 0;
       snapshot.forEach(doc => {

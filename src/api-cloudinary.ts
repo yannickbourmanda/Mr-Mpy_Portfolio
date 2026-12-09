@@ -45,12 +45,18 @@ function readCloudinaryConfig() {
   };
 }
 
+const targetPlatformId = 'portfolio-mpy-nangkere-bertrand';
+
 function isSafePublicId(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0 && value.length <= 300 && /^[A-Za-z0-9/_.-]+$/.test(value);
 }
 
 function isSafeFolder(value: unknown): value is string {
-  return typeof value === 'string' && value.length > 0 && value.length <= 200 && !/[\r\n]/.test(value);
+  return typeof value === 'string'
+    && value.length > 0
+    && value.length <= 300
+    && !/[\r\n]/.test(value)
+    && value.split('/').every((segment) => segment !== '.' && segment !== '..');
 }
 
 cloudinaryRouter.post('/delete', async (req, res) => {
@@ -62,12 +68,27 @@ cloudinaryRouter.post('/delete', async (req, res) => {
     return;
   }
 
+  if (!publicId.startsWith(`${targetPlatformId}/`)) {
+    res.status(404).json({ error: 'Media not found for this platform' });
+    return;
+  }
+
   if (!cloudName || !apiKey || !apiSecret) {
     res.status(503).json({ error: 'Cloudinary is not configured' });
     return;
   }
 
   try {
+    const mediaSnapshot = await getAdminDb()
+      .collection('media')
+      .where('platformId', '==', targetPlatformId)
+      .get();
+    const ownsMedia = mediaSnapshot.docs.some((media) => media.data().public_id === publicId);
+    if (!ownsMedia) {
+      res.status(404).json({ error: 'Media not found for this platform' });
+      return;
+    }
+
     const timestamp = Math.floor(Date.now() / 1000);
     const signatureString = `public_id=${publicId}&timestamp=${timestamp}${apiSecret}`;
     const signature = crypto.createHash('sha1').update(signatureString).digest('hex');
@@ -112,12 +133,32 @@ cloudinaryRouter.post('/rename-folder', async (req, res) => {
     return;
   }
 
+  const platformFolder = `${targetPlatformId}/`;
+  if (!oldFolder.startsWith(platformFolder) || !newFolder.startsWith(platformFolder)) {
+    res.status(404).json({ error: 'Folder not found for this platform' });
+    return;
+  }
+
   if (!cloudName || !apiKey || !apiSecret) {
     res.status(503).json({ error: 'Cloudinary is not configured' });
     return;
   }
 
   try {
+    const mediaSnapshot = await getAdminDb()
+      .collection('media')
+      .where('platformId', '==', targetPlatformId)
+      .get();
+    const ownsFolder = mediaSnapshot.docs.some((media) => {
+      const folder = media.data().folder;
+      return typeof folder === 'string'
+        && (folder === oldFolder || folder.startsWith(`${oldFolder}/`));
+    });
+    if (!ownsFolder) {
+      res.status(404).json({ error: 'Folder not found for this platform' });
+      return;
+    }
+
     const auth = Buffer.from(`${apiKey}:${apiSecret}`).toString('base64');
     const response = await fetch(
       `https://api.cloudinary.com/v1_1/${cloudName}/folders/${encodeURIComponent(oldFolder)}`,

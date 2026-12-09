@@ -136,4 +136,30 @@ New file: `src/components/ui/Editorial.tsx`.
 | `src/pages/Contact.tsx` | Grouped fieldsets, channel list, response note, empty state |
 | `DOCS/migration/*` | Five Phase 4 reports + CMS seed |
 
-No routes, Firebase collections, API endpoints or security rules were changed.
+This section records the Phase 4 visual implementation. Phase 5 preserves the same eight-screen-to-route mapping and records CMS, security, and responsive verification below.
+
+---
+
+## 7. Phase 5 integration and responsive verification
+
+The eight Stitch screens remain mapped to the existing public routes and anchored sections above. No duplicate routes were introduced. Public CMS-managed pages now use Firestore as the authority rather than retaining local arrays that could bypass CMS publication controls.
+
+### Publication and isolation behaviour
+
+- Public articles require `platformId == portfolio-mpy-nangkere-bertrand` and status `Publié` or `published`; missing statuses and `Brouillon` are excluded.
+- Projects and publications require the same platform ID and explicit `published` status. Project and article detail URLs independently enforce both checks.
+- Services require `active`. The Firestore rules mirror these status checks and limit records to the Mpy platform.
+- Public CV lookup uses the platform-specific settings document `portfolio-mpy-nangkere-bertrand-cv`; the former shared `settings/cv` path is no longer used.
+- Unpublished editorial topics remain drafts and are absent from public listings and direct detail routes.
+- The Hope Givers project remains published only with M2E-level attribution as described in the verification ledger.
+
+### Responsive smoke test
+
+Used the local development site and browser DOM measurements for all eight Stitch views (including the Experience and Education anchors) at desktop (1440×900), tablet (768×1024), and mobile (390×844). All eight views rendered their expected page heading and had no horizontal overflow after fixing a tablet-only decorative border on the homepage. The checked pages rendered the empty CMS state because the configured `demo-mpy` Firestore endpoint was unavailable; this was a layout smoke test, not a live-content or full visual regression test.
+
+### Phase 5 code and test status
+
+- Preserved the navy-and-gold palette and existing layouts; no ivory Stitch palette was introduced.
+- `npm run lint`, `npm run build`, and `npm run test` were executed. The lint and tests passed; the build passed with existing chunk-size and mixed static/dynamic import warnings.
+- Firestore and Storage rules were updated but not deployed or emulator-tested. No authenticated administrator session or live CMS workflow was available.
+- The CMS seed was run in offline `--plan` mode only; there were no live Firebase reads or writes.

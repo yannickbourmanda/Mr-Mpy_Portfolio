@@ -1,115 +1,160 @@
 rules_version = '2';
-
-// Security model
-// --------------
-// Public visitors may read published portfolio content but can never write it.
-// Only users whose `users/{uid}.role` is `admin` may write CMS content.
-// Administrators are created deliberately through the Firebase console or
-// Admin SDK; the web client cannot create or promote itself.
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    function isSignedIn() {
+    function signedIn() {
       return request.auth != null;
     }
 
     function isAdmin() {
-      return isSignedIn()
+      return signedIn()
         && exists(/databases/$(database)/documents/users/$(request.auth.uid))
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    // Public content: world-readable, administrator-writable.
+    function platformId() {
+      return 'portfolio-mpy-nangkere-bertrand';
+    }
+
+    function cvDocumentId() {
+      return 'portfolio-mpy-nangkere-bertrand-cv';
+    }
+
+    function isMpyRecord() {
+      return resource.data.platformId == platformId();
+    }
+
+    function isNewMpyRecord() {
+      return request.resource.data.platformId == platformId();
+    }
+
+    function isPublishedArticle() {
+      return resource.data.status == 'published'
+        || resource.data.status == 'Publié';
+    }
+
+    // Singleton public documents are addressed by the platform ID. The CV is
+    // separately keyed so an old global settings/cv record cannot leak across.
     match /homepage/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read: if docId == platformId();
+      allow create, update: if isAdmin() && docId == platformId()
+        && isNewMpyRecord();
+      allow delete: if isAdmin() && docId == platformId();
     }
+
     match /about/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read: if docId == platformId();
+      allow create, update: if isAdmin() && docId == platformId()
+        && isNewMpyRecord();
+      allow delete: if isAdmin() && docId == platformId();
     }
+
     match /contact_page/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read: if docId == platformId();
+      allow create, update: if isAdmin() && docId == platformId()
+        && isNewMpyRecord();
+      allow delete: if isAdmin() && docId == platformId();
     }
+
     match /settings/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read: if docId == platformId() || docId == cvDocumentId();
+      allow create, update: if isAdmin()
+        && (docId == platformId() || docId == cvDocumentId())
+        && isNewMpyRecord();
+      allow delete: if isAdmin()
+        && (docId == platformId() || docId == cvDocumentId());
     }
-    match /social_links/{linkId} {
-      allow read: if true;
-      allow write: if isAdmin();
+
+    match /social_links/{docId} {
+      allow read: if isMpyRecord();
+      allow create: if isAdmin() && isNewMpyRecord();
+      allow update: if isAdmin() && isMpyRecord() && isNewMpyRecord();
+      allow delete: if isAdmin() && isMpyRecord();
     }
-    match /services/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    match /publications/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
+
     match /projects/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read: if (isMpyRecord() && resource.data.status == 'published')
+        || (isAdmin() && isMpyRecord());
+      allow create: if isAdmin() && isNewMpyRecord();
+      allow update: if isAdmin() && isMpyRecord() && isNewMpyRecord();
+      allow delete: if isAdmin() && isMpyRecord();
     }
+
     match /articles/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read: if (isMpyRecord() && isPublishedArticle())
+        || (isAdmin() && isMpyRecord());
+      allow create: if isAdmin() && isNewMpyRecord();
+      allow update: if isAdmin() && isMpyRecord() && isNewMpyRecord();
+      allow delete: if isAdmin() && isMpyRecord();
     }
+
+    match /services/{docId} {
+      allow read: if (isMpyRecord() && resource.data.status == 'active')
+        || (isAdmin() && isMpyRecord());
+      allow create: if isAdmin() && isNewMpyRecord();
+      allow update: if isAdmin() && isMpyRecord() && isNewMpyRecord();
+      allow delete: if isAdmin() && isMpyRecord();
+    }
+
+    match /publications/{docId} {
+      allow read: if (isMpyRecord() && resource.data.status == 'published')
+        || (isAdmin() && isMpyRecord());
+      allow create: if isAdmin() && isNewMpyRecord();
+      allow update: if isAdmin() && isMpyRecord() && isNewMpyRecord();
+      allow delete: if isAdmin() && isMpyRecord();
+    }
+
     match /timeline/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read: if isMpyRecord();
+      allow create: if isAdmin() && isNewMpyRecord();
+      allow update: if isAdmin() && isMpyRecord() && isNewMpyRecord();
+      allow delete: if isAdmin() && isMpyRecord();
     }
+
     match /skills/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read: if isMpyRecord();
+      allow create: if isAdmin() && isNewMpyRecord();
+      allow update: if isAdmin() && isMpyRecord() && isNewMpyRecord();
+      allow delete: if isAdmin() && isMpyRecord();
     }
+
     match /languages/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read: if isMpyRecord();
+      allow create: if isAdmin() && isNewMpyRecord();
+      allow update: if isAdmin() && isMpyRecord() && isNewMpyRecord();
+      allow delete: if isAdmin() && isMpyRecord();
     }
+
     match /categories/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read: if isAdmin() && isMpyRecord();
+      allow create: if isAdmin() && isNewMpyRecord();
+      allow update: if isAdmin() && isMpyRecord() && isNewMpyRecord();
+      allow delete: if isAdmin() && isMpyRecord();
     }
+
     match /media/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read: if isAdmin() && isMpyRecord();
+      allow create: if isAdmin() && isNewMpyRecord();
+      allow update: if isAdmin() && isMpyRecord() && isNewMpyRecord();
+      allow delete: if isAdmin() && isMpyRecord();
     }
 
-    // User profiles: a signed-in user may read only their own profile.
-    // Only administrators may create or modify profiles, which prevents
-    // privilege escalation through self-assigned roles.
     match /users/{userId} {
-      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == userId);
       allow write: if isAdmin();
     }
 
-    // Contact messages can be created by any visitor, with strict shape and
-    // size validation. They can only be read or managed by administrators.
     match /contact_messages/{messageId} {
-      allow create: if request.resource.data.keys().hasOnly(
-          ['platformId', 'firstName', 'lastName', 'email', 'subject',
-           'message', 'name', 'isRead', 'createdAt'])
-        && request.resource.data.keys().hasAll(['platformId', 'email', 'message', 'isRead'])
-        && request.resource.data.platformId is string
-        && request.resource.data.platformId.size() > 0
-        && request.resource.data.platformId.size() <= 100
-        && request.resource.data.email is string
-        && request.resource.data.email.size() <= 254
-        && request.resource.data.message is string
-        && request.resource.data.message.size() > 0
-        && request.resource.data.message.size() <= 5000
-        && request.resource.data.isRead == false;
-      allow read, update, delete: if isAdmin();
+      allow read, delete: if isAdmin() && isMpyRecord();
+      allow update: if isAdmin() && isMpyRecord()
+        && request.resource.data.platformId == platformId();
     }
 
-    // Activity log: administrator-only.
     match /activities/{activityId} {
-      allow read, write: if isAdmin();
+      allow read, delete: if isAdmin() && isMpyRecord();
+      allow create: if isAdmin() && isNewMpyRecord();
+      allow update: if isAdmin() && isMpyRecord() && isNewMpyRecord();
     }
 
-    // Everything not explicitly listed above is denied.
     match /{document=**} {
       allow read, write: if false;
     }

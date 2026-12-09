@@ -1,6 +1,6 @@
 # Mpy Nangkere Bertrand — Content Verification Ledger
 
-**Phase:** 4 — Stitch design integration and content readiness
+**Phase:** 5 — CMS integration and publication verification
 **Baseline commit:** `c6381f5`
 **Verification date:** 2026-12-09 / 2026-12-10
 **Status of this document:** working record. It is the reference for what may be published on the public site.
@@ -117,7 +117,7 @@ Legend: **✅ Verified** = publishable as written · **🟡 Partial** = only a n
 
 ## 4. What Phase 4 publishes
 
-Only the following statements are cleared for public display, and only when entered in the CMS with the source note attached:
+Only the following statements are cleared for public display. Source evidence and publication wording are documented in this register; event/project CMS records retain their source URLs.
 
 1. Ingénieur et entrepreneur.
 2. Fondateur de l'École Polytechnique du Tchad (M2E).
@@ -164,7 +164,30 @@ Until then, the site is technically complete but intentionally sparse.
 
 ---
 
-## 7. Change log
+## 7. Phase 5 content-source and publication review
+
+The Phase 5 review compared every factual statement in `src/content/mpyContent.ts` with S1–S3 above. The source remains deliberately limited:
+
+| Content | Decision |
+|---------|----------|
+| Identity and M2E roles | Keep only “ingénieur”, “entrepreneur”, founder/director of M2E, and teacher at ENSTP. “Civil engineer”, nationality, residence, degree, ONIC-T and other unsupported affiliations remain excluded. |
+| ENSTP and TEDxMoursal engagements | Keep the September 2025 ENSTP panel and February 2025 TEDxMoursal speaking engagement, with event dates and source URLs. Do not infer a continuing role from a one-day event. |
+| Hope Givers Conference Center | Keep `published` because S3 explicitly says construction was entrusted to M2E Polytechnique, directed by Mpy. The description attributes the construction to M2E; it does not claim Mpy personally performed the construction. No client, budget, outcome or extra relationship is inferred. |
+| Expertise, focus areas, skills, languages, publications | Empty. No descriptions, proficiency levels, client work or bibliography have been invented. |
+| Contact and social details | Empty until supplied by the owner. The contact page uses a neutral form invitation only. |
+| Editorial proposals | All four remain `Brouillon`, have a blank author, contain only a topic-proposal notice, and have no artificial historical creation date. The draft state and text explicitly avoid implying Mpy wrote or approved them. |
+
+`MPY_IDENTITY` uses the ledger's narrower “ingénieur” wording. The ENSTP acronym is used without asserting an unsupported expanded institutional name. No ONIC-T registration, secretary-general title, ONAPE relationship, education history, MeeGoPad connection, or other unsupported professional title is present in the seed content.
+
+The project is published in the CMS seed source, but public project pages now read Firestore and require both the Mpy platform ID and explicit `published` status. Unpublishing the CMS record removes it from public listings and blocks its detail URL; no local project fallback bypasses that control.
+
+## 8. Phase 5 change log
+
+| Date | Change |
+|------|--------|
+| 2026-12-10 | Rechecked the source against S1–S3; retained Hope Givers at M2E organisation level; removed author attribution and synthetic dates from all four unpublished editorial proposals; recorded exact public status requirements. |
+
+## 9. Earlier change log
 
 | Date | Change |
 |------|--------|

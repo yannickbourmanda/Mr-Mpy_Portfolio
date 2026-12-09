@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { PLATFORM_CONFIG } from '../config/platform';
+import { isPublishedArticle } from '../content/publication';
 import Section from '../components/ui/Section';
 import ReactMarkdown from 'react-markdown';
 import { ArrowLeft, Search, Calendar, User, X, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -21,10 +22,9 @@ export default function ArticleDetail() {
         const docRef = doc(db, 'articles', id);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
-          const data = docSnap.data();
-          const isPublished = data.status === 'Publié' || !data.status;
-          if (data.platformId === PLATFORM_CONFIG.id && isPublished) {
-            setArticle({ id: docSnap.id, ...data });
+          const article = docSnap.data();
+          if (isPublishedArticle(article, PLATFORM_CONFIG.id)) {
+            setArticle({ id: docSnap.id, ...article });
           }
         }
       } catch (error) {

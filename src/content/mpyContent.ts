@@ -1,14 +1,9 @@
 /**
  * Verified public content for Mpy Nangkere Bertrand.
  *
- * This module is the reviewed source of truth for the public website. It is
- * used in three ways:
- *   1. as the local fallback when a Firestore collection/document has not been
- *      populated yet (so the site never shows previous-owner or demo content);
- *   2. as the payload for `scripts/seed-mpy-content.ts`, which writes the same
- *      records to Firestore under PLATFORM_CONFIG.id;
- *   3. as the human-readable content base referenced by
- *      DOCS/migration/MPY_CONTENT_VERIFICATION.md.
+ * This module is the reviewed content source used by the create-only seed and
+ * the human-readable verification register. Public CMS-managed pages read
+ * Firestore so publication controls and edits remain authoritative.
  *
  * Every factual statement below is traceable to the sources listed in the
  * verification register. Do not add a claim here without a source.
@@ -17,8 +12,8 @@
 export const MPY_IDENTITY = {
   name: 'Mpy Nangkere Bertrand',
   shortName: 'Mpy Nangkere',
-  descriptor: 'Ingénieur · Entrepreneur · Éducation',
-  shortDescriptor: 'Ingénieur, entrepreneur et fondateur de M2E École Polytechnique',
+  descriptor: 'Ingénieur · Entrepreneur',
+  shortDescriptor: "Ingénieur, entrepreneur et fondateur de l'École Polytechnique du Tchad (M2E)",
   location: '',
   registration: '',
   registrationLabel: '',
@@ -26,7 +21,7 @@ export const MPY_IDENTITY = {
     "Ingénieur et entrepreneur, Mpy Nangkere Bertrand est fondateur de l'École Polytechnique du Tchad (M2E), qu'il dirige, et enseignant à l'ENSTP.",
   bio: [
     "Mpy Nangkere Bertrand est ingénieur et entrepreneur.",
-    "Il a fondé l'École Polytechnique du Tchad (M2E), qu'il dirige, et enseigne à l'École nationale supérieure des travaux publics (ENSTP).",
+    "Il a fondé l'École Polytechnique du Tchad (M2E), qu'il dirige, et enseigne à l'ENSTP.",
     "Il est intervenu comme orateur à TEDxMoursal en février 2025.",
     "Il a participé en septembre 2025 à une conférence-débat de l'ENSTP sur l'emploi des jeunes ingénieurs.",
     "M2E Polytechnique conduit la construction du Hope Givers Conference Center à Koubri, au Burkina Faso. La première pierre a été posée le 29 mars 2026.",
@@ -55,10 +50,7 @@ export interface LocalExpertise {
   status: 'active';
 }
 
-/**
- * Eight practice areas, reimplemented from the Stitch expertise screen and
- * restricted to evidence-supported relationships.
- */
+/** No service-level expertise claims are published without owner review. */
 export const MPY_EXPERTISE: LocalExpertise[] = [];
 
 export interface LocalTimelineItem {
@@ -79,11 +71,11 @@ export const MPY_TIMELINE: LocalTimelineItem[] = [
   {
     id: 'mpy-experience-enstp-teaching',
     type: 'experience',
-    startDate: '2025',
-    endDate: '',
-    title: 'Intervenant — Conférence-débat sur l’emploi des jeunes ingénieurs',
+    startDate: '2025-09-13',
+    endDate: '2025-09-13',
+    title: 'Panéliste — Conférence-débat sur l’emploi des jeunes ingénieurs',
     company: 'ENSTP / Cercle littéraire des Travaux publics',
-    status: 'N’Djaména',
+    status: 'Conférence',
     description:
       "Panéliste aux côtés de Brahim Guihini Dadi sur les défis et solutions face au chômage des jeunes ingénieurs de l'ENSTP.",
     result: '',
@@ -92,17 +84,18 @@ export const MPY_TIMELINE: LocalTimelineItem[] = [
     order: 11,
   },
   {
-    id: 'mpy-leadership-tedx-moursal',
-    type: 'leadership',
-    startDate: '2025',
-    endDate: '2025',
+    id: 'mpy-experience-tedx-moursal',
+    type: 'experience',
+    startDate: '2025-02-21',
+    endDate: '2025-02-21',
     title: 'Intervenant',
     company: 'TEDxMoursal 2025, N’Djamena',
     status: 'Conférence',
     description:
       "Intervention lors de la première édition de TEDxMoursal, consacrée au thème « Les défis communs », le 21 février 2025.",
     result: '',
-    sourceUrl: 'https://ted.com/tedx/events/59608',
+    sourceUrl:
+      'https://tchadinfos.com/2025/02/22/tedxmoursal-des-idees-pour-relever-les-defis-communs/',
     order: 23,
   },
 ];
@@ -126,7 +119,6 @@ export interface LocalProject {
   galleryImages: string[];
   sourceUrl: string;
   status: 'published';
-  createdAtIso: string;
   order: number;
 }
 
@@ -148,7 +140,6 @@ export const MPY_PROJECTS: LocalProject[] = [
     sourceUrl:
       'https://burkina24.com/2026/03/29/koubri-le-coach-simon-ouedraogo-pose-la-premiere-pierre-du-hope-givers-conference-center',
     status: 'published',
-    createdAtIso: '2026-03-29',
     order: 1,
   },
 ];
@@ -163,61 +154,57 @@ export const MPY_BLOG_CATEGORIES = [
 ];
 
 /**
- * Editorial drafts. They exist only in the CMS seed (status "Brouillon") and
- * are never rendered publicly until real, approved article content exists.
+ * Unattributed topic proposals, not articles authored or approved by Mpy.
+ * The CMS status keeps them private until an editor supplies approved copy.
  */
 export const MPY_ARTICLE_DRAFTS = [
   {
     id: 'mpy-draft-engineering-education-africa',
     title: "L'avenir de la formation des ingénieurs en Afrique",
     categoryId: 'Éducation',
-    author: 'Mpy Nangkere Bertrand',
+    author: '',
     readingTime: '',
     status: 'Brouillon',
+    editorialState: 'Proposition de sujet — auteur et validation à confirmer',
     coverImage: '',
     galleryImages: [] as string[],
-    createdAtIso: '2026-11-02',
-    content:
-      "<p><strong>Brouillon éditorial — à compléter et à valider avant publication.</strong></p><p>Piste de réflexion : articulation entre les cursus polytechniques, l'encadrement par l'industrie et les besoins d'infrastructures en Afrique.</p>",
+    content: '<p>Proposition de sujet uniquement. Aucun article rédigé, attribué ou approuvé.</p>',
   },
   {
     id: 'mpy-draft-youth-employment-skills',
     title: 'Emploi des jeunes et compétences techniques',
     categoryId: 'Développement africain',
-    author: 'Mpy Nangkere Bertrand',
+    author: '',
     readingTime: '',
     status: 'Brouillon',
+    editorialState: 'Proposition de sujet — auteur et validation à confirmer',
     coverImage: '',
     galleryImages: [] as string[],
-    createdAtIso: '2026-11-09',
-    content:
-      "<p><strong>Brouillon éditorial — à compléter et à valider avant publication.</strong></p><p>Piste de réflexion : aligner les formations professionnelles et polytechniques sur la demande réelle du marché du travail.</p>",
+    content: '<p>Proposition de sujet uniquement. Aucun article rédigé, attribué ou approuvé.</p>',
   },
   {
     id: 'mpy-draft-engineering-entrepreneurship-chad',
     title: "Entreprendre dans l'ingénierie au Tchad",
     categoryId: 'Entrepreneuriat',
-    author: 'Mpy Nangkere Bertrand',
+    author: '',
     readingTime: '',
     status: 'Brouillon',
+    editorialState: 'Proposition de sujet — auteur et validation à confirmer',
     coverImage: '',
     galleryImages: [] as string[],
-    createdAtIso: '2026-11-16',
-    content:
-      "<p><strong>Brouillon éditorial — à compléter et à valider avant publication.</strong></p><p>Piste de réflexion : conditions de développement d'entreprises durables dans l'ingénierie et la formation technique.</p>",
+    content: '<p>Proposition de sujet uniquement. Aucun article rédigé, attribué ou approuvé.</p>',
   },
   {
     id: 'mpy-draft-professional-institutions',
     title: 'Renforcer les institutions professionnelles',
     categoryId: 'Ingénierie',
-    author: 'Mpy Nangkere Bertrand',
+    author: '',
     readingTime: '',
     status: 'Brouillon',
+    editorialState: 'Proposition de sujet — auteur et validation à confirmer',
     coverImage: '',
     galleryImages: [] as string[],
-    createdAtIso: '2026-11-23',
-    content:
-      "<p><strong>Brouillon éditorial — à compléter et à valider avant publication.</strong></p><p>Piste de réflexion : rôle des ordres professionnels et des organismes de normalisation dans la qualité et la confiance publique.</p>",
+    content: '<p>Proposition de sujet uniquement. Aucun article rédigé, attribué ou approuvé.</p>',
   },
 ];
 
@@ -271,7 +258,7 @@ export const MPY_HOMEPAGE = {
 export const MPY_ABOUT = {
   headline: 'Ingénieur, entrepreneur et acteur de la formation',
   title: 'Ingénieur · Entrepreneur · Fondateur de M2E · Enseignant à l’ENSTP',
-  biography: "Mpy Nangkere Bertrand est ingénieur et entrepreneur. Il a fondé l'École Polytechnique du Tchad (M2E), qu'il dirige, et enseigne à l'École nationale supérieure des travaux publics (ENSTP).",
+  biography: "Mpy Nangkere Bertrand est ingénieur et entrepreneur. Il a fondé l'École Polytechnique du Tchad (M2E), qu'il dirige, et enseigne à l'ENSTP.",
   description: "Il est intervenu comme orateur à TEDxMoursal en février 2025 et comme panéliste à la conférence-débat de l'ENSTP sur l'emploi des jeunes ingénieurs en septembre 2025. M2E Polytechnique conduit la construction du Hope Givers Conference Center à Koubri, au Burkina Faso, dont la première pierre a été posée le 29 mars 2026.",
   vision: '',
   mission: '',
@@ -283,8 +270,7 @@ export const MPY_ABOUT = {
 
 export const MPY_CONTACT = {
   title: 'Contact professionnel',
-  description:
-    'Pour les demandes de consultance, les partenariats institutionnels, les interventions et les collaborations académiques.',
+  description: 'Utilisez le formulaire pour adresser un message professionnel.',
   email: '',
   phone: '',
   address: '',
@@ -304,11 +290,3 @@ export const MPY_SETTINGS = {
 };
 
 export const MPY_SERVICES = MPY_EXPERTISE;
-
-export function findLocalProject(id: string): LocalProject | undefined {
-  return MPY_PROJECTS.find((project) => project.id === id);
-}
-
-export function localProjectTimestamp(project: { createdAtIso?: string }): number {
-  return project.createdAtIso ? Date.parse(project.createdAtIso) : 0;
-}

@@ -65,7 +65,10 @@ export default function AdminContactManager() {
     e.preventDefault();
     setIsSaving(true);
     try {
-      await setDoc(doc(db, 'contact_page', PLATFORM_CONFIG.id), data, { merge: true });
+      await setDoc(doc(db, 'contact_page', PLATFORM_CONFIG.id), {
+        ...data,
+        platformId: PLATFORM_CONFIG.id,
+      }, { merge: true });
       toast.success('Page contact mise à jour');
     } catch {
       toast.error('Erreur lors de la sauvegarde');

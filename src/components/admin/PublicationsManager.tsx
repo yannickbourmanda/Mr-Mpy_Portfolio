@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { collection, query, onSnapshot, doc, deleteDoc, addDoc, updateDoc, serverTimestamp, where } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { PLATFORM_CONFIG } from '../../config/platform';
+import { isPlatformRecord } from '../../content/publication';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Trash2, Edit, Plus, CheckCircle, XCircle } from 'lucide-react';
@@ -45,6 +46,10 @@ export default function AdminPublicationsManager() {
     if (!window.confirm('Voulez-vous vraiment supprimer cette publication ?')) return;
     try {
             const pubDoc = await getDoc(doc(db, 'publications', id));
+            if (!pubDoc.exists() || !isPlatformRecord(pubDoc.data(), PLATFORM_CONFIG.id)) {
+              toast.error('Publication introuvable pour cette plateforme');
+              return;
+            }
       const pData = pubDoc.data();
       if (pData?.image) {
         await deleteCloudinaryMediaByUrl(pData.image);
@@ -60,6 +65,11 @@ export default function AdminPublicationsManager() {
   };
 
   const toggleStatus = async (pub: any) => {
+    const current = await getDoc(doc(db, 'publications', pub.id));
+    if (!current.exists() || !isPlatformRecord(current.data(), PLATFORM_CONFIG.id)) {
+      toast.error('Publication introuvable pour cette plateforme');
+      return;
+    }
     await updateDoc(doc(db, 'publications', pub.id), {
       status: pub.status === 'published' ? 'draft' : 'published'
     });
@@ -88,6 +98,10 @@ export default function AdminPublicationsManager() {
       };
 
       if (editingPublication) {
+        const existing = await getDoc(doc(db, 'publications', editingPublication.id));
+        if (!existing.exists() || !isPlatformRecord(existing.data(), PLATFORM_CONFIG.id)) {
+          throw new Error('Publication introuvable pour cette plateforme');
+        }
         await updateDoc(doc(db, 'publications', editingPublication.id), pubData);
         toast.success('Publication modifiée avec succès');
       } else {

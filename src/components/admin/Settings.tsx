@@ -42,6 +42,7 @@ export default function AdminSettings() {
     const formData = new FormData(e.currentTarget);
     try {
       await setDoc(doc(db, 'settings', PLATFORM_CONFIG.id), {
+        platformId: PLATFORM_CONFIG.id,
         siteTitle: formData.get('siteTitle'),
         seoDescription: formData.get('seoDescription'),
         logo: data.logo,

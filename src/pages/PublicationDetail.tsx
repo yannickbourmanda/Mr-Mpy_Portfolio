@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { PLATFORM_CONFIG } from '../config/platform';
+import { isPublishedPublication } from '../content/publication';
 import Section from '../components/ui/Section';
 import { ArrowLeft, Calendar, User, Tag, Download, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -19,9 +20,9 @@ export default function PublicationDetail() {
         const docRef = doc(db, 'publications', id);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
-          const data = docSnap.data();
-          if (data.platformId === PLATFORM_CONFIG.id && data.status === 'published') {
-            setPublication({ id: docSnap.id, ...data });
+          const publication = docSnap.data();
+          if (isPublishedPublication(publication, PLATFORM_CONFIG.id)) {
+            setPublication({ id: docSnap.id, ...publication });
           }
         }
       } catch (error) {

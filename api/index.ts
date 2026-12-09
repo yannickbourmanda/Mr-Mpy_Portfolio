@@ -5,6 +5,7 @@ import crypto from "crypto";
 import { Resend } from "resend";
 import { cloudinaryRouter } from "../src/api-cloudinary.js";
 import { getAdminDb } from "./firebase-admin.js";
+import { submitContactMessage } from "./contact-submission.js";
 
 const app = express();
 const isProduction = process.env.NODE_ENV === "production";
@@ -127,6 +128,7 @@ function rateLimit(options: { scope: string; windowMs: number; max: number }) {
 }
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
+const targetPlatformId = "portfolio-mpy-nangkere-bertrand";
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => {
@@ -205,10 +207,10 @@ apiRouter.post(
     }
 
     const { title, content, category, imageUrl, source, platformId } = parsed.data;
-    const resolvedPlatformId = platformId || process.env.PLATFORM_ID;
+    const resolvedPlatformId = platformId || process.env.PLATFORM_ID || targetPlatformId;
 
-    if (!resolvedPlatformId) {
-      res.status(400).json({ error: "platformId is required" });
+    if (resolvedPlatformId !== targetPlatformId) {
+      res.status(400).json({ error: "Unsupported platform" });
       return;
     }
 
@@ -220,9 +222,9 @@ apiRouter.post(
         content: content
           ? `<p>${escapeHtml(content).replace(/\n/g, "<br>")}</p>`
           : "<p>No content provided</p>",
-        category: category || "Actualité",
-        status: "published",
-        imageUrl: imageUrl || "",
+        categoryId: category || "Actualité",
+        status: "Brouillon",
+        coverImage: imageUrl || "",
         platformId: resolvedPlatformId,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -231,7 +233,7 @@ apiRouter.post(
       };
 
       await db.collection("articles").add(article);
-      res.status(200).json({ status: "success", message: "Article created as published" });
+      res.status(200).json({ status: "success", message: "Article created as draft" });
     } catch (error) {
       errorResponse(res, 500, "Unable to create article", error);
     }
@@ -258,48 +260,54 @@ apiRouter.post(
       return;
     }
 
-    if (!resend) {
-      console.warn("RESEND_API_KEY is missing from the environment.");
-      res.status(503).json({ error: "Email service not configured" });
+    if (parsed.data.platformId !== targetPlatformId) {
+      res.status(400).json({ error: "Unsupported platform" });
       return;
     }
 
     const recipient = process.env.CONTACT_EMAIL;
     const sender = process.env.RESEND_FROM;
 
-    if (!recipient || !sender) {
-      console.warn("CONTACT_EMAIL or RESEND_FROM is missing from the environment.");
-      res.status(503).json({ error: "Email recipient not configured" });
-      return;
-    }
-
-    const { firstName, lastName, email, subject, message, platformId } = parsed.data;
-
     try {
-      const { error } = await resend.emails.send({
-        from: sender,
-        to: recipient,
-        replyTo: email,
-        subject: `Nouveau message de ${firstName} ${lastName}: ${subject}`,
-        html: `
-          <h3>Nouveau message de contact</h3>
-          <p><strong>Nom :</strong> ${escapeHtml(firstName)} ${escapeHtml(lastName)}</p>
-          <p><strong>Email :</strong> ${escapeHtml(email)}</p>
-          <p><strong>Sujet :</strong> ${escapeHtml(subject)}</p>
-          <p><strong>Plateforme :</strong> ${escapeHtml(platformId)}</p>
-          <p><strong>Message :</strong></p>
-          <p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>
-        `,
+      const { emailSent } = await submitContactMessage(parsed.data, {
+        persist: async (contact) => {
+          const db = getAdminDb();
+          await db.collection("contact_messages").add({
+            ...contact,
+            name: `${contact.firstName} ${contact.lastName}`.trim(),
+            isRead: false,
+            createdAt: new Date(),
+          });
+        },
+        notify: resend && recipient && sender
+          ? async (contact) => {
+              const { error } = await resend.emails.send({
+                from: sender,
+                to: recipient,
+                replyTo: contact.email,
+                subject: `Nouveau message de ${contact.firstName} ${contact.lastName}: ${contact.subject}`,
+                html: `
+                  <h3>Nouveau message de contact</h3>
+                  <p><strong>Nom :</strong> ${escapeHtml(contact.firstName)} ${escapeHtml(contact.lastName)}</p>
+                  <p><strong>Email :</strong> ${escapeHtml(contact.email)}</p>
+                  <p><strong>Sujet :</strong> ${escapeHtml(contact.subject)}</p>
+                  <p><strong>Plateforme :</strong> ${escapeHtml(contact.platformId)}</p>
+                  <p><strong>Message :</strong></p>
+                  <p>${escapeHtml(contact.message).replace(/\n/g, "<br>")}</p>
+                `,
+              });
+              return !error;
+            }
+          : undefined,
       });
 
-      if (error) {
-        errorResponse(res, 502, "Email delivery failed", error);
-        return;
+      if (emailSent) {
+        res.status(200).json({ status: "success", emailSent: true });
+      } else {
+        res.status(202).json({ status: "saved", emailSent: false });
       }
-
-      res.status(200).json({ status: "success" });
     } catch (error) {
-      errorResponse(res, 500, "Email delivery failed", error);
+      errorResponse(res, 500, "Unable to save contact message", error);
     }
   }
 );
@@ -310,8 +318,8 @@ apiRouter.get(
   async (req, res) => {
     const { platformId } = req.params;
 
-    if (!/^[A-Za-z0-9_-]{1,100}$/.test(platformId)) {
-      res.status(400).json({ error: "Invalid platform id" });
+    if (platformId !== targetPlatformId) {
+      res.status(404).json({ error: "Platform not found" });
       return;
     }
 
@@ -320,15 +328,12 @@ apiRouter.get(
       const snapshot = await db
         .collection("projects")
         .where("platformId", "==", platformId)
+        .where("status", "==", "published")
         .limit(100)
         .get();
 
       const projects = snapshot.docs
-        .map((doc) => ({ id: doc.id, ...doc.data() }))
-        .filter((project) => {
-          const status = String((project as Record<string, unknown>).status || "").toLowerCase();
-          return status !== "draft" && status !== "brouillon";
-        });
+        .map((doc) => ({ id: doc.id, ...doc.data() }));
 
       res.json({ status: "ok", projects });
     } catch (error) {

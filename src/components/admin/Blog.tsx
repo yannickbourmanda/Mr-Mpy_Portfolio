@@ -15,6 +15,7 @@ import {
 } from "firebase/firestore";
 import { db } from "../../config/firebase";
 import { PLATFORM_CONFIG } from "../../config/platform";
+import { isPlatformRecord } from "../../content/publication";
 import {
   Table,
   TableBody,
@@ -90,9 +91,11 @@ export default function AdminBlog() {
     if (!window.confirm("Voulez-vous vraiment supprimer cet article ?")) return;
     try {
       const articleDoc = await getDoc(doc(db, "articles", id));
-      const articleName = articleDoc.exists()
-        ? articleDoc.data()?.title || id
-        : id;
+      if (!articleDoc.exists() || !isPlatformRecord(articleDoc.data(), PLATFORM_CONFIG.id)) {
+        toast.error("Article introuvable pour cette plateforme");
+        return;
+      }
+      const articleName = articleDoc.data()?.title || id;
 
       await deleteDoc(doc(db, "articles", id));
       await logActivity("DELETE", "ARTICLE", articleName);
@@ -135,6 +138,10 @@ export default function AdminBlog() {
       }
 
       if (editingArticle) {
+        const existing = await getDoc(doc(db, "articles", editingArticle.id));
+        if (!existing.exists() || !isPlatformRecord(existing.data(), PLATFORM_CONFIG.id)) {
+          throw new Error("Article introuvable pour cette plateforme");
+        }
         if (editingArticle.title && editingArticle.title !== articleData.title) {
           const { renameCloudinaryFolder } = await import('../../services/cloudinary');
           await renameCloudinaryFolder(`articles/${editingArticle.title}`, `articles/${articleData.title}`);

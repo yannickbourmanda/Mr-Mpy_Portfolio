@@ -86,12 +86,14 @@ export default function AdminFooter() {
     try {
       // Mettre à jour Settings
       await setDoc(doc(db, 'settings', PLATFORM_CONFIG.id), {
+        platformId: PLATFORM_CONFIG.id,
         logo: formData.logo,
         siteTitle: formData.siteTitle
       }, { merge: true });
 
       // Mettre à jour Contact
       await setDoc(doc(db, 'contact_page', PLATFORM_CONFIG.id), {
+        platformId: PLATFORM_CONFIG.id,
         address: formData.address,
         phone: formData.phone,
         email: formData.email,
@@ -100,6 +102,7 @@ export default function AdminFooter() {
 
       // Mettre à jour About (Signature)
       await setDoc(doc(db, 'about', PLATFORM_CONFIG.id), {
+        platformId: PLATFORM_CONFIG.id,
         signatureImage: formData.signatureImage
       }, { merge: true });
 
