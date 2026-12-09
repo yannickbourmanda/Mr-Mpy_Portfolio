@@ -5,7 +5,7 @@ import * as z from 'zod';
 import { useAuth } from '@/src/hooks/useAuth';
 import { auth } from '@/src/config/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { Navigate, Link } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -86,10 +86,7 @@ export default function AdminLogin() {
             </Button>
             
             <div className="text-center mt-4 text-sm text-slate-500 dark:text-white/60">
-              Pas encore de compte ?{' '}
-              <Link to="/admin/setup" className="text-gold hover:underline">
-                S'inscrire
-              </Link>
+              Les comptes sont créés par l'administrateur du site.
             </div>
             
             {user && !userData && !loading && (

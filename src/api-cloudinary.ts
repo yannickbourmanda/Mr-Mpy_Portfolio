@@ -1,21 +1,74 @@
-import express from 'express';
-// We'll require 'cloudinary' dynamically or use fetch to their REST API
+import express, { type Request, type Response, type NextFunction } from 'express';
 import crypto from 'crypto';
+import { getAuth } from 'firebase-admin/auth';
+import { getAdminApp, getAdminDb } from '../api/firebase-admin.js';
 
 export const cloudinaryRouter = express.Router();
 
-cloudinaryRouter.post('/delete', async (req, res) => {
-  const { publicId } = req.body;
-  const cloudName = process.env.VITE_CLOUDINARY_CLOUD_NAME;
-  const apiKey = process.env.CLOUDINARY_API_KEY;
-  const apiSecret = process.env.CLOUDINARY_API_SECRET;
-  
-  if (!cloudName || !apiKey || !apiSecret) {
-    return res.status(200).json({ status: 'ignored', message: 'Cloudinary credentials not configured' });
+/**
+ * Cloudinary delete/rename operations are destructive and cost-bearing.
+ * They must only be callable by an authenticated Firebase administrator.
+ */
+async function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+
+  if (!token) {
+    res.status(401).json({ error: 'Unauthorized' });
+    return;
   }
 
   try {
-    const timestamp = Math.floor(new Date().getTime() / 1000);
+    const decoded = await getAuth(getAdminApp()).verifyIdToken(token);
+    const userSnapshot = await getAdminDb().doc(`users/${decoded.uid}`).get();
+    const role = userSnapshot.exists ? userSnapshot.data()?.role : undefined;
+
+    if (role !== 'admin') {
+      res.status(403).json({ error: 'Forbidden' });
+      return;
+    }
+
+    next();
+  } catch (error) {
+    console.warn('Cloudinary admin authentication failed:', error);
+    res.status(401).json({ error: 'Unauthorized' });
+  }
+}
+
+cloudinaryRouter.use(requireAdmin);
+
+function readCloudinaryConfig() {
+  return {
+    cloudName: process.env.VITE_CLOUDINARY_CLOUD_NAME,
+    apiKey: process.env.CLOUDINARY_API_KEY,
+    apiSecret: process.env.CLOUDINARY_API_SECRET,
+  };
+}
+
+function isSafePublicId(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0 && value.length <= 300 && /^[A-Za-z0-9/_.-]+$/.test(value);
+}
+
+function isSafeFolder(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0 && value.length <= 200 && !/[\r\n]/.test(value);
+}
+
+cloudinaryRouter.post('/delete', async (req, res) => {
+  const { publicId } = req.body ?? {};
+  const { cloudName, apiKey, apiSecret } = readCloudinaryConfig();
+
+  if (!isSafePublicId(publicId)) {
+    res.status(400).json({ error: 'Invalid public id' });
+    return;
+  }
+
+  if (!cloudName || !apiKey || !apiSecret) {
+    res.status(503).json({ error: 'Cloudinary is not configured' });
+    return;
+  }
+
+  try {
+    const timestamp = Math.floor(Date.now() / 1000);
     const signatureString = `public_id=${publicId}&timestamp=${timestamp}${apiSecret}`;
     const signature = crypto.createHash('sha1').update(signatureString).digest('hex');
 
@@ -26,11 +79,11 @@ cloudinaryRouter.post('/delete', async (req, res) => {
         public_id: publicId,
         api_key: apiKey,
         timestamp,
-        signature
-      })
+        signature,
+      }),
     });
-    
-    // Also try to destroy video in case it was a video
+
+    // Also try to destroy a video with the same id.
     await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/video/destroy`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -38,41 +91,50 @@ cloudinaryRouter.post('/delete', async (req, res) => {
         public_id: publicId,
         api_key: apiKey,
         timestamp,
-        signature
-      })
+        signature,
+      }),
     });
-    
-    const data = await response.json();
-    res.json(data);
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
+
+    const data = (await response.json()) as Record<string, unknown>;
+    res.status(response.ok ? 200 : 502).json(data);
+  } catch (error) {
+    console.error('Cloudinary delete failed:', error);
+    res.status(502).json({ error: 'Cloudinary delete failed' });
   }
 });
 
 cloudinaryRouter.post('/rename-folder', async (req, res) => {
-    // Cloudinary Admin API requires Basic Auth
-    const { oldFolder, newFolder } = req.body;
-    const cloudName = process.env.VITE_CLOUDINARY_CLOUD_NAME;
-    const apiKey = process.env.CLOUDINARY_API_KEY;
-    const apiSecret = process.env.CLOUDINARY_API_SECRET;
-    
-    if (!cloudName || !apiKey || !apiSecret) {
-      return res.status(200).json({ status: 'ignored', message: 'Cloudinary credentials not configured' });
-    }
-    
-    try {
-        const auth = Buffer.from(`${apiKey}:${apiSecret}`).toString('base64');
-        const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/folders/${oldFolder}`, {
-            method: 'PUT',
-            headers: {
-                'Authorization': `Basic ${auth}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ to_folder: newFolder })
-        });
-        const data = await response.json();
-        res.json(data);
-    } catch(error: any) {
-        res.status(500).json({ error: error.message });
-    }
+  const { oldFolder, newFolder } = req.body ?? {};
+  const { cloudName, apiKey, apiSecret } = readCloudinaryConfig();
+
+  if (!isSafeFolder(oldFolder) || !isSafeFolder(newFolder)) {
+    res.status(400).json({ error: 'Invalid folder name' });
+    return;
+  }
+
+  if (!cloudName || !apiKey || !apiSecret) {
+    res.status(503).json({ error: 'Cloudinary is not configured' });
+    return;
+  }
+
+  try {
+    const auth = Buffer.from(`${apiKey}:${apiSecret}`).toString('base64');
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${cloudName}/folders/${encodeURIComponent(oldFolder)}`,
+      {
+        method: 'PUT',
+        headers: {
+          Authorization: `Basic ${auth}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ to_folder: newFolder }),
+      }
+    );
+
+    const data = (await response.json()) as Record<string, unknown>;
+    res.status(response.ok ? 200 : 502).json(data);
+  } catch (error) {
+    console.error('Cloudinary folder rename failed:', error);
+    res.status(502).json({ error: 'Cloudinary folder rename failed' });
+  }
 });

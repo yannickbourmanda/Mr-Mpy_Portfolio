@@ -1,5 +1,10 @@
-import { db } from '../config/firebase';
+import { auth, db } from '../config/firebase';
 import { collection, addDoc, serverTimestamp, doc, deleteDoc, getDocs, query, where, updateDoc } from 'firebase/firestore';
+
+async function authorizationHeaders(): Promise<Record<string, string>> {
+  const token = await auth.currentUser?.getIdToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
 
 export interface CloudinaryMedia {
   id?: string;
@@ -104,7 +109,7 @@ export const deleteCloudinaryMedia = async (id: string, publicId?: string) => {
       try {
         await fetch('/api/cloudinary/delete', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...(await authorizationHeaders()) },
           body: JSON.stringify({ publicId })
         });
       } catch (e) {
@@ -136,7 +141,7 @@ export const renameCloudinaryFolder = async (oldFolder: string, newFolder: strin
     try {
       await fetch('/api/cloudinary/rename-folder', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await authorizationHeaders()) },
         body: JSON.stringify({ oldFolder, newFolder })
       });
     } catch(e) {

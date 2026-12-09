@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { User, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { User, onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth, db } from '../config/firebase';
-import { doc, onSnapshot, getDocs, collection, setDoc } from 'firebase/firestore';
+import { doc, onSnapshot } from 'firebase/firestore';
 
 export interface UserData {
   uid: string;
@@ -17,63 +17,49 @@ export function useAuth() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let unsubscribeUserDoc: () => void;
+    let unsubscribeUserDoc: (() => void) | undefined;
 
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      // Detach a listener left over from a previous account before switching.
+      unsubscribeUserDoc?.();
+      unsubscribeUserDoc = undefined;
       setUser(currentUser);
-      
-      if (currentUser) {
-        unsubscribeUserDoc = onSnapshot(doc(db, 'users', currentUser.uid), async (docSnap) => {
+
+      if (!currentUser) {
+        setUserData(null);
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+
+      unsubscribeUserDoc = onSnapshot(
+        doc(db, 'users', currentUser.uid),
+        (docSnap) => {
           if (docSnap.exists()) {
             setUserData({ uid: currentUser.uid, ...docSnap.data() } as UserData);
           } else {
-            // Si le document n'existe pas, on tente de le recréer
-            // On vérifie s'il est le premier utilisateur, ou si c'est l'email principal
-            try {
-              
-              const usersSnapshot = await getDocs(collection(db, 'users'));
-              const isFirst = usersSnapshot.empty;
-              
-              if (isFirst || currentUser.email === 'yannick.detougou@aun.edu.ng') {
-                const newUserData = {
-                  email: currentUser.email,
-                  role: 'admin',
-                  firstName: currentUser.displayName?.split(' ')[0] || 'Admin',
-                  lastName: currentUser.displayName?.split(' ')[1] || '',
-                  createdAt: new Date().toISOString()
-                };
-                setUserData({ uid: currentUser.uid, ...newUserData } as UserData);
-                await setDoc(doc(db, 'users', currentUser.uid), newUserData, { merge: true });
-              } else {
-                // Créer comme pending
-                const newUserData = {
-                  email: currentUser.email,
-                  role: 'pending_admin',
-                  createdAt: new Date().toISOString()
-                };
-                setUserData({ uid: currentUser.uid, ...newUserData } as UserData);
-                await setDoc(doc(db, 'users', currentUser.uid), newUserData, { merge: true });
-              }
-            } catch(e) {
-              console.error("Failed to auto-create user document", e);
-              setUserData(null);
-            }
+            // Never create or elevate a user document from the client.
+            // A missing profile grants no CMS access; an administrator must create it.
+            setUserData({
+              uid: currentUser.uid,
+              email: currentUser.email ?? '',
+              role: 'pending_admin',
+            });
           }
           setLoading(false);
-        }, (error) => {
-          console.error("Error fetching user data:", error);
+        },
+        (error) => {
+          console.error('Error fetching user data:', error);
           setUserData(null);
           setLoading(false);
-        });
-      } else {
-        setUserData(null);
-        setLoading(false);
-      }
+        }
+      );
     });
 
     return () => {
       unsubscribe();
-      if (unsubscribeUserDoc) unsubscribeUserDoc();
+      unsubscribeUserDoc?.();
     };
   }, []);
 
@@ -87,4 +73,3 @@ export function useAuth() {
 
   return { user, userData, loading, logout };
 }
-

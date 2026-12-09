@@ -60,9 +60,10 @@ export default function Contact() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
     setIsSubmitting(true);
     
-    const formData = new FormData(e.currentTarget);
+    const formData = new FormData(form);
     
     // 1. Honeypot anti-spam check (visually hidden field)
     if (formData.get('phone_optional')) {
@@ -101,30 +102,37 @@ export default function Contact() {
     };
 
     try {
-      console.log("Submitting form data:", data);
       // 1. Sauvegarde dans la base de données (CMS)
-      const docRef = await addDoc(collection(db, 'contact_messages'), data);
-      console.log("Document successfully written with ID:", docRef.id);
+      await addDoc(collection(db, 'contact_messages'), data);
 
       // 2. Envoi de l'email automatique via l'API Node.js
+      let emailDelivered = false;
       try {
-        await fetch('/api/contact', {
+        const response = await fetch('/api/contact', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify(data),
         });
+        emailDelivered = response.ok;
+        if (!response.ok) {
+          console.warn(`Contact email was not sent (HTTP ${response.status}).`);
+        }
       } catch (emailError) {
-        // Nous n'empêchons pas le succès formel si seul l'email échoue (souvent dû à l'absence de clé API en dev)
-        console.warn("L'email n'a pas pu être envoyé, mais le message est sauvegardé dans le CMS :", emailError);
+        console.warn('Contact email request failed:', emailError);
       }
 
       // Enregistrer le timestamp pour le rate limiting
       localStorage.setItem('lastContactSubmit', Date.now().toString());
 
-      toast.success('Votre message a été transmis avec succès.');
-      e.currentTarget.reset();
+      // Ne jamais annoncer un envoi réussi si la notification email a échoué.
+      if (emailDelivered) {
+        toast.success('Votre message a été transmis avec succès.');
+      } else {
+        toast.warning("Message enregistré. La notification email n'a pas pu être envoyée.");
+      }
+      form.reset();
     } catch (error) {
       console.error(error);
       toast.error('Une erreur est survenue. Veuillez réessayer.');

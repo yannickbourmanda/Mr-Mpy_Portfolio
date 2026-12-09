@@ -1,8 +1,117 @@
 rules_version = '2';
+
+// Security model
+// --------------
+// Public visitors may read published portfolio content but can never write it.
+// Only users whose `users/{uid}.role` is `admin` may write CMS content.
+// Administrators are created deliberately through the Firebase console or
+// Admin SDK; the web client cannot create or promote itself.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Public content: world-readable, administrator-writable.
+    match /homepage/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /about/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /contact_page/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /social_links/{linkId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /services/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /publications/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /projects/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /articles/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /timeline/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /skills/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /languages/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /categories/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /media/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // User profiles: a signed-in user may read only their own profile.
+    // Only administrators may create or modify profiles, which prevents
+    // privilege escalation through self-assigned roles.
+    match /users/{userId} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow write: if isAdmin();
+    }
+
+    // Contact messages can be created by any visitor, with strict shape and
+    // size validation. They can only be read or managed by administrators.
+    match /contact_messages/{messageId} {
+      allow create: if request.resource.data.keys().hasOnly(
+          ['platformId', 'firstName', 'lastName', 'email', 'subject',
+           'message', 'name', 'isRead', 'createdAt'])
+        && request.resource.data.keys().hasAll(['platformId', 'email', 'message', 'isRead'])
+        && request.resource.data.platformId is string
+        && request.resource.data.platformId.size() > 0
+        && request.resource.data.platformId.size() <= 100
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 5000
+        && request.resource.data.isRead == false;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Activity log: administrator-only.
+    match /activities/{activityId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Everything not explicitly listed above is denied.
     match /{document=**} {
-      allow read, write: if true;
+      allow read, write: if false;
     }
   }
 }
