@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — Mpy Nangkere Bertrand</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-midnight-navy': '#14283D',
+        'architectural-blue': '#315B79',
+        'warm-ivory': '#F7F5F0',
+        'pure-white': '#FFFFFF',
+        'charcoal': '#252B32',
+        'muted-bronze': '#A88961',
+        'light-grey': '#E8E7E2',
+        'bronze-text': '#745A36',
+        'bronze-light': '#C7A67C',
+        'primary': '#14283D',
+        'on-primary': '#FFFFFF',
+        'secondary': '#315B79',
+        'on-secondary': '#FFFFFF',
+        'surface': '#F7F5F0',
+        'on-surface': '#252B32',
+        'surface-container': '#FFFFFF',
+        'on-surface-container': '#252B32',
+        'surface-container-low': '#F2F1EC',
+        'surface-dark': '#14283D',
+        'on-surface-dark': '#F7F5F0',
+        'on-surface-variant': '#474744',
+        'outline': '#C8C6C2',
+        'outline-variant': '#E8E7E2',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-md': '64px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'display-md': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-sm': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'title-md': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div id="top" class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation -->
+    <header class="bg-surface border-b border-outline-variant sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-gutter-xl h-20 flex items-center justify-between gap-gutter-lg">
+        <a href="#top" class="flex items-center gap-gutter-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">
+          <div class="w-9 h-9 bg-primary text-on-primary flex items-center justify-center rounded-sm border border-muted-bronze">
+            <span class="font-headline text-label-lg" data-design-text-token="label-lg">MB</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-label text-label-lg text-primary tracking-wide" data-design-text-token="label-lg">MPY NANGKERE BERTRAND</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">N&#39;Djamena, Chad</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="flex items-center gap-gutter-xl">
+          <a href="#home" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change py-1" data-design-text-token="label-lg">Home</a>
+          <a href="#top" class="font-label text-label-lg text-primary border-b-2 border-muted-bronze py-1" data-design-text-token="label-lg">About</a>
+          <a href="#experience" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change py-1" data-design-text-token="label-lg">Experience</a>
+          <a href="#projects" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change py-1" data-design-text-token="label-lg">Projects</a>
+          <a href="#expertise" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change py-1" data-design-text-token="label-lg">Expertise</a>
+          <a href="#insights" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change py-1" data-design-text-token="label-lg">Insights</a>
+          <a href="#contact" class="font-label text-label-lg text-secondary hover:text-primary transition-colors duration-state-change py-1" data-design-text-token="label-lg">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Page Header -->
+      <section class="bg-surface border-b border-outline-variant py-section-md">
+        <div class="max-w-7xl mx-auto px-gutter-xl grid grid-cols-12 gap-gutter-xl items-end">
+          <div class="col-span-8 flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-8 h-px bg-muted-bronze inline-block" aria-hidden="true"></span>
+              <span class="font-label text-label-md uppercase text-bronze-text" data-design-text-token="label-md">Biography &amp; Profile</span>
+            </div>
+            <h1 class="font-display text-display-lg text-primary text-balance" data-design-text-token="display-lg">
+              Beyond Engineering, Building Possibilities.
+            </h1>
+          </div>
+          <div class="col-span-4 flex flex-col gap-gutter-xs border-l border-outline-variant pl-gutter-lg">
+            <span class="font-label text-label-sm uppercase text-bronze-text" data-design-text-token="label-sm">Professional Standing</span>
+            <span class="font-body text-body-md text-primary" data-design-text-token="body-md">ONIC-T · Ref. 0028 IC-ONIC-T/2022</span>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">N&#39;Djamena, Chad · Africa, France, China</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editorial Biography + Large Portrait Placeholder -->
+      <section class="bg-surface-container border-b border-outline-variant py-section-lg">
+        <div class="max-w-7xl mx-auto px-gutter-xl grid grid-cols-12 gap-gutter-xl items-start">
+          <!-- Large Portrait Placeholder -->
+          <div class="col-span-5">
+            <figure class="bg-surface border border-outline-variant p-gutter-md rounded-sm">
+              <div class="bg-surface-dark text-on-surface-dark aspect-[3/4] flex flex-col items-center justify-between p-gutter-xl border border-muted-bronze">
+                <div class="w-full flex items-center justify-between">
+                  <span class="font-label text-label-sm uppercase text-bronze-light" data-design-text-token="label-sm">BIOGRAPHY PORTRAIT</span>
+                  <span class="font-label text-label-sm uppercase text-bronze-light" data-design-text-token="label-sm">CMS SLOT</span>
+                </div>
+                <div class="flex flex-col items-center text-center gap-gutter-md">
+                  <div class="w-28 h-28 rounded-full border border-muted-bronze flex items-center justify-center bg-primary">
+                    <span class="font-display text-display-md text-bronze-light" data-design-text-token="display-md">MNB</span>
+                  </div>
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-headline text-headline-sm text-on-surface-dark" data-design-text-token="headline-sm">Mpy Nangkere Bertrand</span>
+                    <span class="font-body text-body-sm text-bronze-light" data-design-text-token="body-sm">Authentic photograph to be supplied via CMS</span>
+                  </div>
+                </div>
+                <div class="w-full border-t border-secondary pt-gutter-sm flex items-center justify-between">
+                  <span class="font-label text-label-sm text-on-surface-dark" data-design-text-token="label-sm">Civil Engineer</span>
+                  <span class="font-label text-label-sm text-bronze-light" data-design-text-token="label-sm">N&#39;Djamena, Chad</span>
+                </div>
+              </div>
+            </figure>
+          </div>
+
+          <!-- Editorial Biography Columns -->
+          <div class="col-span-7 flex flex-col gap-gutter-xl pl-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <h2 class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">Professional Biography</h2>
+              <p class="font-body text-body-lg text-on-surface max-w-prose text-pretty" data-design-text-token="body-lg">
+                Mpy Nangkere Bertrand is a Chadian civil engineer, entrepreneur, and education-sector leader based in N&#39;Djamena. His work sits at the intersection of structural engineering, enterprise creation, and technical human-capital development.
+              </p>
+              <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">
+                Registered with the Chadian National Order of Civil Engineers (ONIC-T) under reference 0028 IC-ONIC-T/2022, he brings formal engineering discipline to both infrastructure initiatives and institutional leadership.
+              </p>
+            </div>
+
+            <div class="bg-surface border border-outline-variant p-gutter-lg rounded-sm flex flex-col gap-gutter-sm">
+              <span class="font-label text-label-md uppercase text-bronze-text" data-design-text-token="label-md">Personal Philosophy</span>
+              <p class="font-headline text-headline-sm text-primary text-pretty" data-design-text-token="headline-sm">
+                “Technical competence achieves lasting impact only when paired with strong institutions, accessible training, and purposeful entrepreneurship.”
+              </p>
+            </div>
+
+            <!-- Structured Profile Grid (CMS-Populated) -->
+            <div class="grid grid-cols-2 gap-gutter-lg pt-gutter-sm">
+              <div class="border-t border-outline-variant pt-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md uppercase text-bronze-text" data-design-text-token="label-md">Academic Background</span>
+                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                  Civil engineering education at ENSTP (Chad), complemented by further education and training in Conakry (Guinea) and Marseille (France).
+                </p>
+              </div>
+              <div class="border-t border-outline-variant pt-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md uppercase text-bronze-text" data-design-text-token="label-md">Professional Registration</span>
+                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                  Registered member of ONIC-T (Ref. 0028 IC-ONIC-T/2022) and reported Secretary-General in March 2026.
+                </p>
+              </div>
+              <div class="border-t border-outline-variant pt-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md uppercase text-bronze-text" data-design-text-token="label-md">Entrepreneurial Journey</span>
+                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                  Founder and promoter of M2E École Polytechnique and associated with Groupe M2E across engineering, education, and intellectual development.
+                </p>
+              </div>
+              <div class="border-t border-outline-variant pt-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md uppercase text-bronze-text" data-design-text-token="label-md">International Exposure</span>
+                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                  Active professional and institutional interests spanning West and Central Africa, France, and China (including M2E&#39;s announced collaboration with MeeGoPad).
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Biographical Timeline (Verified Reference Points) -->
+      <section class="bg-surface py-section-lg border-b border-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-xl grid grid-cols-12 gap-gutter-xl">
+          <div class="col-span-4 flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md uppercase text-bronze-text" data-design-text-token="label-md">Milestone Record</span>
+            <h2 class="font-headline text-headline-lg text-primary text-balance" data-design-text-token="headline-lg">
+              Academic &amp; Professional Trajectory
+            </h2>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Key documented milestones managed dynamically through the portfolio CMS.
+            </p>
+          </div>
+
+          <div class="col-span-8 flex flex-col border-l border-outline-variant pl-gutter-xl gap-gutter-xl">
+            <div class="relative flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md uppercase text-bronze-text" data-design-text-token="label-md">Foundational Education · Chad</span>
+              <h3 class="font-title text-title-lg text-primary" data-design-text-token="title-lg">Civil Engineering Education at ENSTP</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Completed foundational civil engineering studies at the École Nationale Supérieure des Travaux Publics (ENSTP) in Chad.
+              </p>
+            </div>
+
+            <div class="relative flex flex-col gap-gutter-xs border-t border-outline-variant pt-gutter-lg">
+              <span class="font-label text-label-md uppercase text-bronze-text" data-design-text-token="label-md">International Training · Guinea &amp; France</span>
+              <h3 class="font-title text-title-lg text-primary" data-design-text-token="title-lg">Further Education in Conakry &amp; Marseille</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Pursued further education and specialized technical training in Conakry, Guinea, and Marseille, France, broadening international engineering perspectives.
+              </p>
+            </div>
+
+            <div class="relative flex flex-col gap-gutter-xs border-t border-outline-variant pt-gutter-lg">
+              <span class="font-label text-label-md uppercase text-bronze-text" data-design-text-token="label-md">2022 · Professional Accreditation</span>
+              <h3 class="font-title text-title-lg text-primary" data-design-text-token="title-lg">ONIC-T Registration &amp; Documented Engineering Practice</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Documented professional engineering activity and official registration with the Chadian National Order of Civil Engineers (Ref. 0028 IC-ONIC-T/2022).
+              </p>
+            </div>
+
+            <div class="relative flex flex-col gap-gutter-xs border-t border-outline-variant pt-gutter-lg">
+              <span class="font-label text-label-md uppercase text-bronze-text" data-design-text-token="label-md">Entrepreneurship &amp; Education</span>
+              <h3 class="font-title text-title-lg text-primary" data-design-text-token="title-lg">Development of the M2E Ecosystem</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Founded and promoted M2E École Polytechnique alongside Groupe M2E activities spanning engineering consultancy, technical education, and intellectual development.
+              </p>
+            </div>
+
+            <div class="relative flex flex-col gap-gutter-xs border-t border-outline-variant pt-gutter-lg">
+              <span class="font-label text-label-md uppercase text-bronze-text" data-design-text-token="label-md">Institutional &amp; Sectoral Engagement</span>
+              <h3 class="font-title text-title-lg text-primary" data-design-text-token="title-lg">Vocational Training, Youth Employment &amp; ONIC-T Representation</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Engaged in vocational training initiatives with ONAPE, public discussions on youth unemployment and engineering education, and reported Secretary-General representation at ONIC-T (March 2026).
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Minimal Premium Footer -->
+    <footer class="bg-surface-dark text-on-surface-dark border-t border-secondary">
+      <div class="max-w-7xl mx-auto px-gutter-xl py-section-sm flex flex-col gap-gutter-xl">
+        <div class="flex items-start justify-between gap-gutter-xl border-b border-secondary pb-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-headline text-headline-sm text-on-surface-dark" data-design-text-token="headline-sm">MPY NANGKERE BERTRAND</span>
+            <span class="font-body text-body-md text-bronze-light" data-design-text-token="body-md">Civil Engineer | Entrepreneur | Education Leader</span>
+            <span class="font-body text-body-sm text-on-surface-dark pt-gutter-xs" data-design-text-token="body-sm">N&#39;Djamena, Chad · ONIC-T Ref. 0028 IC-ONIC-T/2022</span>
+          </div>
+
+          <nav aria-label="Footer Navigation" class="flex flex-wrap items-center gap-gutter-lg">
+            <a href="#home" class="font-label text-label-md text-on-surface-dark hover:text-bronze-light transition-colors" data-design-text-token="label-md">Home</a>
+            <a href="#top" class="font-label text-label-md text-on-surface-dark hover:text-bronze-light transition-colors" data-design-text-token="label-md">About</a>
+            <a href="#experience" class="font-label text-label-md text-on-surface-dark hover:text-bronze-light transition-colors" data-design-text-token="label-md">Experience</a>
+            <a href="#projects" class="font-label text-label-md text-on-surface-dark hover:text-bronze-light transition-colors" data-design-text-token="label-md">Projects</a>
+            <a href="#expertise" class="font-label text-label-md text-on-surface-dark hover:text-bronze-light transition-colors" data-design-text-token="label-md">Expertise</a>
+            <a href="#insights" class="font-label text-label-md text-on-surface-dark hover:text-bronze-light transition-colors" data-design-text-token="label-md">Insights</a>
+            <a href="#contact" class="font-label text-label-md text-on-surface-dark hover:text-bronze-light transition-colors" data-design-text-token="label-md">Contact</a>
+          </nav>
+
+          <button type="button" onclick="window.scrollTo({ top: 0, behavior: &#39;smooth&#39; })" class="inline-flex items-center gap-gutter-xs border border-muted-bronze text-bronze-light px-gutter-md py-2 rounded-sm font-label text-label-md hover:bg-secondary hover:text-on-secondary transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Back to Top</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_upward</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span class="font-body text-body-sm text-on-surface-dark" data-design-text-token="body-sm">© 2026 Mpy Nangkere Bertrand. All rights reserved.</span>
+          <div class="flex items-center gap-gutter-lg">
+            <a href="#linkedin" class="font-label text-label-sm text-bronze-light hover:text-on-surface-dark transition-colors" data-design-text-token="label-sm">LinkedIn</a>
+            <a href="#x-profile" class="font-label text-label-sm text-bronze-light hover:text-on-surface-dark transition-colors" data-design-text-token="label-sm">X / Twitter</a>
+            <a href="#contact" class="font-label text-label-sm text-bronze-light hover:text-on-surface-dark transition-colors" data-design-text-token="label-sm">Professional Enquiry</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>
