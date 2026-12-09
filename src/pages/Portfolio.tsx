@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import Section, { SectionHeader } from '../components/ui/Section';
-import { ArrowRight } from 'lucide-react';
+import Section from '../components/ui/Section';
+import { EmptyState, PageHero } from '../components/ui/Editorial';
+import { ArrowRight, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { collection, query, onSnapshot, where } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { PLATFORM_CONFIG } from '../config/platform';
 import { SEO } from '../components/SEO';
+import { MPY_PROJECTS } from '../content/mpyContent';
 
 export default function Portfolio() {
-  const [projects, setProjects] = useState<any[]>([]);
+  const [projects, setProjects] = useState<any[]>(MPY_PROJECTS);
   const [activeCategory, setActiveCategory] = useState('Tous');
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
@@ -22,7 +24,7 @@ export default function Portfolio() {
       }))
       .filter((p: any) => p.status !== 'draft')
       .sort((a: any, b: any) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
-      setProjects(projectsData);
+      if (projectsData.length > 0) setProjects(projectsData);
       setIsLoading(false);
     });
 
@@ -35,83 +37,167 @@ export default function Portfolio() {
 
   const displayProjects = projects;
   const categories = ['Tous', ...Array.from(new Set(displayProjects.map((p: any) => p.categoryId).filter(Boolean)))];
-  
+
   const searchedProjects = displayProjects.filter(project => {
     if (!searchQuery) return true;
-    const query = normalizeText(searchQuery);
+    const q = normalizeText(searchQuery);
     return (
-      (project.title && normalizeText(project.title).includes(query)) ||
-      (project.categoryId && normalizeText(project.categoryId).includes(query)) ||
-      (project.description && normalizeText(project.description).includes(query)) ||
-      (project.objectives && normalizeText(project.objectives).includes(query))
+      (project.title && normalizeText(project.title).includes(q)) ||
+      (project.categoryId && normalizeText(project.categoryId).includes(q)) ||
+      (project.description && normalizeText(project.description).includes(q)) ||
+      (project.objectives && normalizeText(project.objectives).includes(q))
     );
   });
 
   const filteredProjects = activeCategory === 'Tous' ? searchedProjects : searchedProjects.filter((p: any) => p.categoryId === activeCategory);
+  const [featured, ...rest] = filteredProjects;
 
   return (
     <div className="pt-24 lg:pt-32">
-      <SEO 
-        title="Portfolio & Projets" 
-        description="Projets et réalisations publiés sur le portfolio de Mpy Nangkere Bertrand." 
+      <SEO
+        title="Portfolio & Projets"
+        description="Projets et réalisations publiés sur le portfolio de Mpy Nangkere Bertrand."
       />
       <Section bg="gray">
-        <div className="flex flex-col lg:flex-row justify-between items-end mb-16 gap-8 relative z-20 px-4">
-          <SectionHeader title="Mes Projets" subtitle="Portfolio" centered={false} />
-          
-          <div className="w-full lg:w-96 relative">
-            <input
-              type="text"
-              placeholder="Rechercher un projet..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-navy border border-white/10 text-white px-4 py-3 pl-12 focus:outline-none focus:border-gold transition-colors font-light"
-            />
-            <svg xmlns="http://www.w3.org/2000/svg" className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          </div>
-        </div>
-        
-        {/* Categories / Filters */}
-        <div className="flex flex-wrap justify-center gap-4 mb-16 px-4">
-          {categories.map((cat, i) => (
-            <button 
-              key={i} 
-              onClick={() => setActiveCategory(cat as string)}
-              className={`px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] transition-colors border ${activeCategory === cat ? 'bg-gold text-navy-dark border-gold' : 'bg-transparent text-white/50 hover:text-white border-white/10 hover:border-gold/50'}`}>
-              {cat}
-            </button>
-          ))}
-        </div>
+        <PageHero
+          overtitle="Portfolio"
+          title="Projets & réalisations"
+          description="Sélection de projets documentés, classés par date et par catégorie."
+          index={projects.length > 0 ? `${projects.length.toString().padStart(2, '0')} projets` : 'Projets'}
+        />
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredProjects.map((project) => (
-            <Link to={`/portfolio/${project.id}`} key={project.id} className="group bg-navy-dark border border-white/5 block overflow-hidden hover:border-gold/30 transition-all duration-300 relative">
-              <div className="aspect-[4/3] overflow-hidden relative bg-navy-light flex items-center justify-center">
-                {project.coverImage ? (
+        <div id="catalogue" className="mt-14 scroll-mt-32">
+          <div className="flex flex-col gap-8 border-b border-white/10 pb-10 lg:flex-row lg:items-end lg:justify-between">
+            <div className="flex flex-wrap gap-3">
+              {categories.map((cat, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setActiveCategory(cat as string)}
+                  aria-pressed={activeCategory === cat}
+                  className={`border px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] transition-colors ${
+                    activeCategory === cat
+                      ? 'border-gold bg-gold text-navy-dark'
+                      : 'border-white/10 bg-transparent text-white/50 hover:border-gold/50 hover:text-white'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative w-full lg:w-80">
+              <label htmlFor="project-search" className="sr-only">Rechercher un projet</label>
+              <input
+                id="project-search"
+                type="search"
+                placeholder="Rechercher un projet..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full border border-white/10 bg-navy py-3 pl-11 pr-4 font-light text-white transition-colors focus:border-gold focus:outline-none"
+              />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40" size={16} />
+            </div>
+          </div>
+
+          <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.25em] text-white/30">
+            {isLoading ? 'Chargement…' : `${filteredProjects.length.toString().padStart(2, '0')} résultat(s)`}
+          </p>
+
+          {!isLoading && filteredProjects.length === 0 && (
+            <div className="mt-10">
+              <EmptyState
+                title="Aucun projet à afficher"
+                description={
+                  projects.length === 0
+                    ? "Les projets seront publiés ici dès qu'ils auront été renseignés et validés dans le CMS."
+                    : "Aucun projet ne correspond à cette recherche ou à cette catégorie."
+                }
+              />
+            </div>
+          )}
+
+          {featured && (
+            <Link
+              to={`/portfolio/${featured.id}`}
+              className="group mt-10 grid overflow-hidden border border-white/5 bg-navy-dark transition-colors duration-300 hover:border-gold/30 lg:grid-cols-2"
+            >
+              <div className="relative aspect-[16/10] overflow-hidden bg-navy-light lg:aspect-auto lg:min-h-[420px]">
+                {featured.coverImage ? (
                   <>
-                    <div className="absolute inset-0 bg-navy/60 group-hover:bg-transparent mix-blend-color z-20 transition-colors duration-700" />
-                    <img src={project.coverImage} alt={project.title} className="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 relative z-10" loading="lazy" />
+                    <div className="absolute inset-0 z-20 bg-navy/50 mix-blend-color transition-colors duration-700 group-hover:bg-transparent" />
+                    <img
+                      src={featured.coverImage}
+                      alt={featured.title}
+                      className="relative z-10 h-full w-full object-cover grayscale opacity-80 transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0"
+                    />
                   </>
                 ) : (
-                  <span className="text-[10px] uppercase tracking-[0.3em] text-white/30">Visuel à venir</span>
+                  <div className="flex h-full items-center justify-center">
+                    <span className="text-[10px] uppercase tracking-[0.3em] text-white/30">Visuel à venir</span>
+                  </div>
                 )}
               </div>
-              <div className="p-8">
-                <div className="flex justify-between items-start mb-4">
-                  <span className="text-gold text-[9px] font-bold tracking-[0.3em] uppercase block">{project.categoryId || 'Général'}</span>
+              <div className="flex flex-col justify-between p-8 lg:p-12">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-gold">
+                    {featured.categoryId || 'Projet'}
+                  </span>
+                  <span className="font-mono text-[10px] tracking-[0.3em] text-white/25">01</span>
                 </div>
-                <h3 className="text-2xl font-serif text-white mb-6 leading-tight font-light">{project.title}</h3>
-                <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-white/40 group-hover:text-gold flex items-center transition-colors pb-1 border-b border-transparent group-hover:border-gold inline-flex">
-                  Voir le détail <ArrowRight size={14} className="ml-2" />
-                </span>
+                <div className="mt-10">
+                  <h2 className="font-serif text-3xl font-light leading-tight text-white lg:text-4xl">
+                    {featured.title}
+                  </h2>
+                  {featured.description && (
+                    <p className="mt-5 max-w-lg text-sm font-light leading-relaxed text-white/50 line-clamp-3">
+                      {featured.description}
+                    </p>
+                  )}
+                  <span className="mt-8 inline-flex items-center gap-2 border-b border-transparent pb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-white/40 transition-colors group-hover:border-gold group-hover:text-gold">
+                    Voir le détail <ArrowRight size={14} />
+                  </span>
+                </div>
               </div>
             </Link>
-          ))}
+          )}
+
+          {rest.length > 0 && (
+            <div className="mt-px grid gap-px overflow-hidden border border-white/10 bg-white/10 md:grid-cols-2 lg:grid-cols-3">
+              {rest.map((project) => (
+                <Link
+                  to={`/portfolio/${project.id}`}
+                  key={project.id}
+                  className="group block bg-navy-dark transition-colors duration-300 hover:bg-navy-light"
+                >
+                  <div className="aspect-[4/3] overflow-hidden bg-navy-light">
+                    {project.coverImage ? (
+                      <img
+                        src={project.coverImage}
+                        alt={project.title}
+                        className="h-full w-full object-cover grayscale opacity-80 transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center">
+                        <span className="text-[10px] uppercase tracking-[0.3em] text-white/30">Visuel à venir</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-7">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-gold">
+                      {project.categoryId || 'Général'}
+                    </span>
+                    <h3 className="mt-4 font-serif text-2xl font-light leading-tight text-white">{project.title}</h3>
+                    <span className="mt-6 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/40 transition-colors group-hover:text-gold">
+                      Voir le détail <ArrowRight size={14} />
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
-        
-        {filteredProjects.length === 0 && !isLoading && (
-          <div className="text-center py-20 text-white/50 w-full">Aucun projet trouvé.</div>
-        )}
       </Section>
     </div>
   );

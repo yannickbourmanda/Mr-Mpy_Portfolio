@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../config/firebase';
+import { PLATFORM_CONFIG } from '../config/platform';
 import Section from '../components/ui/Section';
 import ReactMarkdown from 'react-markdown';
-import { ArrowLeft, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, X, ExternalLink } from 'lucide-react';
+import { findLocalProject } from '../content/mpyContent';
 
 export default function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
@@ -15,15 +17,24 @@ export default function ProjectDetail() {
   useEffect(() => {
     const fetchProject = async () => {
       if (!id) return;
-      
+      const localProject = findLocalProject(id);
+
       try {
         const docRef = doc(db, 'projects', id);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
-          setProject({ id: docSnap.id, ...docSnap.data() });
+          const data = docSnap.data();
+          if (data.platformId === PLATFORM_CONFIG.id) {
+            setProject({ id: docSnap.id, ...data });
+          } else if (localProject) {
+            setProject({ ...localProject });
+          }
+        } else if (localProject) {
+          setProject({ ...localProject });
         }
       } catch (error) {
         console.error("Error fetching project:", error);
+        if (localProject) setProject({ ...localProject });
       } finally {
         setIsLoading(false);
       }
@@ -67,6 +78,28 @@ export default function ProjectDetail() {
           <h1 className="text-4xl md:text-5xl font-serif text-white leading-tight font-light mb-6">
             {project.title}
           </h1>
+          {(project.stage || project.period || project.location) && (
+            <dl className="flex flex-wrap gap-x-10 gap-y-4 border-t border-white/10 pt-6">
+              {project.stage && (
+                <div>
+                  <dt className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/30">Statut</dt>
+                  <dd className="mt-1 text-sm font-light text-white/70">{project.stage}</dd>
+                </div>
+              )}
+              {project.period && (
+                <div>
+                  <dt className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/30">Période</dt>
+                  <dd className="mt-1 text-sm font-light text-white/70">{project.period}</dd>
+                </div>
+              )}
+              {project.location && (
+                <div>
+                  <dt className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/30">Lieu</dt>
+                  <dd className="mt-1 text-sm font-light text-white/70">{project.location}</dd>
+                </div>
+              )}
+            </dl>
+          )}
         </div>
 
         {project.coverImage && (
@@ -109,6 +142,19 @@ export default function ProjectDetail() {
               className="markdown-body text-white/80 font-light leading-relaxed text-lg"
               dangerouslySetInnerHTML={{ __html: project.content || '' }}
             />
+          )}
+
+          {project.sourceUrl && (
+            <p className="mt-12 border-t border-white/10 pt-6 text-[10px] uppercase leading-relaxed tracking-[0.2em] text-white/30">
+              <a
+                href={project.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 transition-colors hover:text-gold"
+              >
+                Source documentaire <ExternalLink size={12} />
+              </a>
+            </p>
           )}
         </div>
 

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { FileText, Upload, Trash2, Download, Loader2, Eye } from 'lucide-react';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../../config/firebase';
+import { PLATFORM_CONFIG } from '../../config/platform';
 import { toast } from 'sonner';
 import { CVModal } from '../CVModal';
 
@@ -23,7 +24,8 @@ export default function CVManager() {
     try {
       const docSnap = await getDoc(doc(db, 'settings', 'cv'));
       if (docSnap.exists()) {
-        setCv(docSnap.data());
+        const data = docSnap.data();
+        setCv(data.platformId === PLATFORM_CONFIG.id ? data : null);
       } else {
         setCv(null);
       }
@@ -65,6 +67,7 @@ export default function CVManager() {
       const result = await uploadToCloudinary(file, 'Documents/CV', setUploadProgress);
       
       const newCvData = {
+        platformId: PLATFORM_CONFIG.id,
         url: result.secure_url,
         publicId: result.public_id,
         filename: file.name,

@@ -5,7 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { ImageUploadInput } from './ImageUploadInput';
 import CVManager from './CVManager';
-import { doc, getDoc, setDoc, collection, query, onSnapshot, addDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, collection, query, onSnapshot, addDoc, updateDoc, deleteDoc, where } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { PLATFORM_CONFIG } from '../../config/platform';
 import { toast } from 'sonner';
@@ -40,7 +40,7 @@ export default function AdminAbout() {
     fetchAboutData();
 
     // Fetch Timeline
-    const qTimeline = query(collection(db, 'timeline'));
+    const qTimeline = query(collection(db, 'timeline'), where('platformId', '==', PLATFORM_CONFIG.id));
     const unsubscribeTimeline = onSnapshot(qTimeline, (snapshot) => {
       const tData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
         .sort((a: any, b: any) => a.order - b.order);
@@ -48,7 +48,7 @@ export default function AdminAbout() {
     });
 
     // Fetch Skills
-    const qSkills = query(collection(db, 'skills'));
+    const qSkills = query(collection(db, 'skills'), where('platformId', '==', PLATFORM_CONFIG.id));
     const unsubscribeSkills = onSnapshot(qSkills, (snapshot) => {
       const sData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
         .sort((a: any, b: any) => a.order - b.order);
@@ -56,7 +56,7 @@ export default function AdminAbout() {
     });
 
     // Fetch Languages
-    const qLanguages = query(collection(db, 'languages'));
+    const qLanguages = query(collection(db, 'languages'), where('platformId', '==', PLATFORM_CONFIG.id));
     const unsubscribeLanguages = onSnapshot(qLanguages, (snapshot) => {
       const lData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
         .sort((a: any, b: any) => a.order - b.order);
@@ -92,6 +92,7 @@ export default function AdminAbout() {
     setIsSubmitting(true);
     const formData = new FormData(e.currentTarget);
     const timelineData = {
+      platformId: PLATFORM_CONFIG.id,
       type: formData.get('type') || 'experience',
       startDate: formData.get('startDate'),
       endDate: formData.get('endDate'),
@@ -141,6 +142,7 @@ export default function AdminAbout() {
     setIsSubmitting(true);
     const formData = new FormData(e.currentTarget);
     const skillData = {
+      platformId: PLATFORM_CONFIG.id,
       name: formData.get('name'),
       order: Number(formData.get('order')) || Date.now()
     };
@@ -174,6 +176,7 @@ export default function AdminAbout() {
     setIsSubmitting(true);
     const formData = new FormData(e.currentTarget);
     const languageData = {
+      platformId: PLATFORM_CONFIG.id,
       name: formData.get('name'),
       order: Number(formData.get('order')) || Date.now()
     };

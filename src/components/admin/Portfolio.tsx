@@ -101,7 +101,7 @@ export default function AdminPortfolio() {
         results: formData.get('results') || '',
         categoryId: formData.get('categoryId') || "",
         status: formData.get('status') || 'published',
-        coverImage: coverImage || 'https://images.unsplash.com/photo-1551288049-bebda4e38f71',
+        coverImage: coverImage || '',
         galleryImages: galleryImages || [],
         // TODO: related projects selection
       };
@@ -299,7 +299,13 @@ export default function AdminPortfolio() {
                filteredProjects.map((project) => (
                 <TableRow key={project.id} className="border-b border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5">
                   <TableCell>
-                     <img src={project.coverImage || 'https://via.placeholder.com/50'} alt={project.title} className="w-12 h-12 object-cover rounded" />
+                     {project.coverImage ? (
+                       <img src={project.coverImage} alt={project.title} className="w-12 h-12 object-cover rounded" />
+                     ) : (
+                       <div className="flex h-12 w-12 items-center justify-center rounded border border-dashed border-slate-300 text-[8px] uppercase tracking-wider text-slate-400 dark:border-white/10" aria-label="Visuel à venir">
+                         —
+                       </div>
+                     )}
                   </TableCell>
                   <TableCell className="font-medium max-w-[200px] truncate" title={project.title}>{project.title}</TableCell>
                   <TableCell className="max-w-[150px] truncate" title={project.categoryId || ""}>{project.categoryId || '-'}</TableCell>

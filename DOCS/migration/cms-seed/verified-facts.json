@@ -1,0 +1,167 @@
+{
+  "$comment": "Verified-only seed for the Mpy Nangkere Bertrand portfolio. Every statement below is traceable to the sources in DOCS/migration/MPY_CONTENT_VERIFICATION.md. Do not add unverified content. Import with a script that converts ISO dates to Firestore Timestamps.",
+  "platformId": "portfolio-mpy-nangkere-bertrand",
+  "generatedAt": "2026-12-10",
+  "sources": [
+    {
+      "id": "S1",
+      "publisher": "Tchadinfos",
+      "title": "ENSTP : une conférence-débat sur les solutions au chômage des jeunes ingénieurs",
+      "date": "2025-09-14",
+      "url": "https://tchadinfos.com/2025/09/14/enstp-une-conference-debat-sur-les-solutions-au-chomage-des-jeunes-ingenieurs/"
+    },
+    {
+      "id": "S2",
+      "publisher": "Tchadinfos",
+      "title": "TEDxMoursal : des idées pour relever les défis communs",
+      "date": "2025-02-22",
+      "url": "https://tchadinfos.com/2025/02/22/tedxmoursal-des-idees-pour-relever-les-defis-communs/"
+    },
+    {
+      "id": "S3",
+      "publisher": "Burkina24",
+      "title": "Koubri : Le coach Simon Ouédraogo pose la première pierre du Hope Givers Conference Center",
+      "date": "2026-03-29",
+      "url": "https://burkina24.com/2026/03/29/koubri-le-coach-simon-ouedraogo-pose-la-premiere-pierre-du-hope-givers-conference-center/"
+    }
+  ],
+  "documents": {
+    "homepage": {
+      "_id": "portfolio-mpy-nangkere-bertrand",
+      "hero": {
+        "overtitle": "PORTFOLIO PROFESSIONNEL",
+        "title": "Mpy Nangkere Bertrand",
+        "subtitle": "Ingénieur · Entrepreneur",
+        "roles": [
+          "Ingénieur",
+          "Entrepreneur",
+          "Fondateur de M2E",
+          "Enseignant à l'ENSTP"
+        ],
+        "description": "Portfolio professionnel de Mpy Nangkere Bertrand, ingénieur et entrepreneur, fondateur de l'École Polytechnique du Tchad (M2E).",
+        "primaryButtonText": "Découvrir le parcours",
+        "primaryButtonLink": "/a-propos",
+        "secondaryButtonText": "Voir les projets",
+        "secondaryButtonLink": "/portfolio",
+        "image": "",
+        "expertiseText": "Parcours, projets\net publications"
+      },
+      "aboutPreview": {
+        "overtitle": "Introduction",
+        "titlePart1": "Un parcours ",
+        "titleHighlight": "à découvrir",
+        "quote": "",
+        "text": "Retrouvez le parcours, les projets et les publications publiés après vérification des informations.",
+        "image": "",
+        "buttonText": "Lire le parcours",
+        "buttonLink": "/a-propos"
+      },
+      "servicesPreview": {
+        "overtitle": "Expertise",
+        "title": "Domaines d'expertise",
+        "buttonText": "Voir les domaines",
+        "buttonLink": "/services"
+      },
+      "portfolioPreview": {
+        "overtitle": "Portfolio",
+        "title": "Projets et réalisations",
+        "buttonText": "Voir tous les projets",
+        "buttonLink": "/portfolio"
+      },
+      "statistics": [],
+      "_sources": ["S1", "S2", "S3"]
+    },
+    "about": {
+      "_id": "portfolio-mpy-nangkere-bertrand",
+      "headline": "Ingénieur, entrepreneur et acteur de la formation",
+      "title": "Ingénieur · Entrepreneur · Fondateur de M2E · Enseignant à l'ENSTP",
+      "biography": "Mpy Nangkere Bertrand est ingénieur et entrepreneur. Il a fondé l'École Polytechnique du Tchad (M2E), qu'il dirige, et enseigne à l'École Nationale Supérieure des Travaux Publics (ENSTP). Il est intervenu comme orateur à TEDxMoursal en février 2025 et comme panéliste à la conférence-débat de l'ENSTP sur l'emploi des jeunes ingénieurs en septembre 2025. M2E Polytechnique conduit la construction du Hope Givers Conference Center à Koubri, au Burkina Faso, dont la première pierre a été posée le 29 mars 2026.",
+      "description": "",
+      "vision": "",
+      "mission": "",
+      "skillsIntroduction": "",
+      "profileImage": "",
+      "signatureImage": "",
+      "signatureText": "Mpy Nangkere Bertrand",
+      "_sources": ["S1", "S2", "S3"]
+    },
+    "timeline": [
+      {
+        "platformId": "portfolio-mpy-nangkere-bertrand",
+        "type": "experience",
+        "startDate": "2025",
+        "endDate": "2025",
+        "title": "Intervenant — Conférence-débat sur l'emploi des jeunes ingénieurs",
+        "company": "ENSTP / Cercle littéraire des Travaux publics",
+        "status": "N'Djaména",
+        "description": "Panéliste aux côtés de Brahim Guihini Dadi, ingénieur et directeur général de l'ADAC, sur les défis et solutions face au chômage des jeunes ingénieurs de l'ENSTP.",
+        "result": "",
+        "order": 1,
+        "sourceId": "S1",
+        "sourceUrl": "https://tchadinfos.com/2025/09/14/enstp-une-conference-debat-sur-les-solutions-au-chomage-des-jeunes-ingenieurs/"
+      },
+      {
+        "platformId": "portfolio-mpy-nangkere-bertrand",
+        "type": "experience",
+        "startDate": "2025",
+        "endDate": "2025",
+        "title": "Orateur (Xpeaker) — TEDxMoursal",
+        "company": "TEDxMoursal",
+        "status": "Édition 2025",
+        "description": "Intervenant parmi les 16 orateurs de TEDxMoursal, sur le thème « Les défis communs ».",
+        "result": "",
+        "order": 2,
+        "sourceId": "S2",
+        "sourceUrl": "https://tchadinfos.com/2025/02/22/tedxmoursal-des-idees-pour-relever-les-defis-communs/"
+      },
+      {
+        "platformId": "portfolio-mpy-nangkere-bertrand",
+        "type": "experience",
+        "startDate": "2026",
+        "endDate": "",
+        "title": "Construction du Hope Givers Conference Center",
+        "company": "M2E Polytechnique",
+        "status": "Koubri, Burkina Faso",
+        "description": "M2E Polytechnique, dirigée par Mpy Nangkere, conduit la construction du Hope Givers Conference Center. La première pierre a été posée le 29 mars 2026.",
+        "result": "",
+        "order": 3,
+        "sourceId": "S3",
+        "sourceUrl": "https://burkina24.com/2026/03/29/koubri-le-coach-simon-ouedraogo-pose-la-premiere-pierre-du-hope-givers-conference-center/"
+      }
+    ],
+    "projects": [
+      {
+        "platformId": "portfolio-mpy-nangkere-bertrand",
+        "title": "Hope Givers Conference Center",
+        "description": "Construction conduite par M2E Polytechnique, entreprise dirigée par Mpy Nangkere, à Koubri (Burkina Faso). Première pierre posée le 29 mars 2026.",
+        "objectives": "",
+        "methodology": "",
+        "results": "",
+        "categoryId": "Construction",
+        "status": "published",
+        "coverImage": "",
+        "sourceId": "S3",
+        "sourceUrl": "https://burkina24.com/2026/03/29/koubri-le-coach-simon-ouedraogo-pose-la-premiere-pierre-du-hope-givers-conference-center/"
+      }
+    ],
+    "services": [],
+    "publications": [],
+    "articles": [],
+    "skills": [],
+    "languages": [],
+    "social_links": []
+  },
+  "excludedByDesign": [
+    "ONIC-T registration 0028 IC-ONIC-T/2022",
+    "ONIC-T Secretary-General",
+    "ONAPE collaboration",
+    "MeeGoPad",
+    "ENSTP degree",
+    "Conakry training",
+    "Marseille training",
+    "France / China references",
+    "Projects, metrics, clients, testimonials",
+    "Contact details, social URLs, domain",
+    "Portrait, logo, signature, CV"
+  ]
+}

@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUp, ArrowUpRight, Facebook, Instagram, Linkedin, MessageCircle } from 'lucide-react';
 import { PLATFORM_CONFIG } from '../../config/platform';
-import { doc, onSnapshot, collection, query } from 'firebase/firestore';
+import { doc, onSnapshot, collection, query, where } from 'firebase/firestore';
 import { db } from '../../config/firebase';
+import { MPY_CONTACT } from '../../content/mpyContent';
 
 const XIcon = ({ size = 14, className = "" }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} className={className} fill="currentColor">
@@ -31,7 +32,7 @@ export default function Footer() {
     const unsubAbout = onSnapshot(doc(db, 'about', PLATFORM_CONFIG.id), (docSnap) => {
       if (docSnap.exists()) setAboutData(docSnap.data());
     });
-    const unsubSocial = onSnapshot(query(collection(db, 'social_links')), (snapshot) => {
+    const unsubSocial = onSnapshot(query(collection(db, 'social_links'), where('platformId', '==', PLATFORM_CONFIG.id)), (snapshot) => {
       const sData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
         .sort((a: any, b: any) => a.order - b.order)
         .filter((s: any) => s.location === 'footer' || s.location === 'both');
@@ -73,7 +74,7 @@ export default function Footer() {
                )}
             </Link>
             <p className="text-white/40 text-xs leading-relaxed max-w-sm tracking-wide line-clamp-3">
-              {contactData.description}
+              {contactData.description || MPY_CONTACT.description}
             </p>
             <span className="block text-[10px] uppercase tracking-[0.2em] text-gold/70 font-bold">
               Portfolio professionnel

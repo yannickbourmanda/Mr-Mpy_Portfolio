@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { doc, getDoc, setDoc, collection, query, onSnapshot, addDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, collection, query, onSnapshot, addDoc, updateDoc, deleteDoc, where } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { PLATFORM_CONFIG } from '../../config/platform';
 import { toast } from 'sonner';
@@ -59,7 +59,7 @@ export default function AdminFooter() {
     fetchFooterData();
 
     // Fetch Social Links
-    const qSocial = query(collection(db, 'social_links'));
+    const qSocial = query(collection(db, 'social_links'), where('platformId', '==', PLATFORM_CONFIG.id));
     const unsubscribeSocial = onSnapshot(qSocial, (snapshot) => {
       const sData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
         .sort((a: any, b: any) => a.order - b.order);
@@ -122,6 +122,7 @@ export default function AdminFooter() {
     }
 
     const socialData = {
+      platformId: PLATFORM_CONFIG.id,
       platform: form.get('platform'),
       url: urlStr,
       location: form.get('location'),

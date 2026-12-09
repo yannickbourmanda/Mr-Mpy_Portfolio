@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { MapPin, Phone, Mail, Linkedin, Facebook, MessageCircle, Instagram, ArrowUpRight } from 'lucide-react';
-import Section, { SectionHeader } from '../components/ui/Section';
+import Section from '../components/ui/Section';
+import { EmptyState, PageHero } from '../components/ui/Editorial';
 import Button from '../components/ui/Button';
-import { addDoc, collection, serverTimestamp, doc, onSnapshot, query } from 'firebase/firestore';
+import { addDoc, collection, serverTimestamp, doc, onSnapshot, query, where } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { PLATFORM_CONFIG } from '../config/platform';
 import { toast } from 'sonner';
 import { SEO } from '../components/SEO';
+import { MPY_SETTINGS, MPY_CONTACT, MPY_IDENTITY } from '../content/mpyContent';
 
 const XIcon = ({ size = 18, className = "" }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} className={className} fill="currentColor">
@@ -28,13 +30,13 @@ const getSocialIcon = (platform: string, size = 18) => {
 export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formLoadTime, setFormLoadTime] = useState<number>(0);
-  const [settings, setSettings] = useState<any>({});
+  const [settings, setSettings] = useState<any>(MPY_SETTINGS);
   const [contactData, setContactData] = useState<any>({});
   const [socialLinks, setSocialLinks] = useState<any[]>([]);
 
   useEffect(() => {
     setFormLoadTime(Date.now());
-    
+
     const unsubContact = onSnapshot(doc(db, 'contact_page', PLATFORM_CONFIG.id), (docSnap) => {
       if (docSnap.exists()) {
         setContactData(docSnap.data());
@@ -45,7 +47,7 @@ export default function Contact() {
         setSettings(docSnap.data());
       }
     });
-    const unsubSocial = onSnapshot(query(collection(db, 'social_links')), (snapshot) => {
+    const unsubSocial = onSnapshot(query(collection(db, 'social_links'), where('platformId', '==', PLATFORM_CONFIG.id)), (snapshot) => {
       const sData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
         .sort((a: any, b: any) => a.order - b.order)
         .filter((s: any) => s.location === 'contact' || s.location === 'both');
@@ -62,9 +64,9 @@ export default function Contact() {
     e.preventDefault();
     const form = e.currentTarget;
     setIsSubmitting(true);
-    
+
     const formData = new FormData(form);
-    
+
     // 1. Honeypot anti-spam check (visually hidden field)
     if (formData.get('phone_optional')) {
       console.warn("Bot detected via honeypot");
@@ -141,123 +143,186 @@ export default function Contact() {
     }
   };
 
+  const hasDirectDetails = Boolean(contactData.address || contactData.phone || contactData.email);
+  const inputClass = "w-full border border-white/15 bg-navy px-4 py-3 text-white transition-colors focus:border-gold focus:outline-none";
+  const labelClass = "mb-2 block text-[10px] font-bold uppercase tracking-[0.2em] text-white/45";
+
   return (
     <div className="pt-24 lg:pt-32">
-      <SEO 
-        title="Contact" 
-        description="Contactez Mpy Nangkere Bertrand via le formulaire du portfolio." 
+      <SEO
+        title="Contact"
+        description="Contactez Mpy Nangkere Bertrand via le formulaire du portfolio."
       />
       <Section bg="navy">
-        <SectionHeader title="Travaillons Ensemble" subtitle="Contact" />
-        
-        <div className="grid lg:grid-cols-2 gap-16 lg:gap-24">
+        <PageHero
+          overtitle="Contact"
+          title="Travaillons ensemble"
+          description={contactData.description || MPY_CONTACT.description}
+          index="Contact"
+        />
+
+        <div className="mt-16 grid gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Form */}
-          <div className="bg-navy-light p-8 lg:p-12 border border-white/5 relative">
-            <div className="absolute top-0 right-0 w-16 h-[1px] bg-gold"></div>
-            <div className="absolute top-0 right-0 h-16 w-[1px] bg-gold"></div>
-            
-            <h3 className="text-2xl font-serif text-white mb-8 font-light">Envoyer un message</h3>
-            <form className="space-y-8" onSubmit={handleSubmit}>
-              {/* Honeypot field - visually hidden, not display:none to fool bots better */}
-              <div style={{ position: 'absolute', left: '-5000px' }} aria-hidden="true">
-                <input type="text" name="phone_optional" tabIndex={-1} autoComplete="off" defaultValue="" />
+          <div className="lg:col-span-7">
+            <div className="border border-white/10 bg-navy-light p-7 sm:p-10 lg:p-12">
+              <div className="mb-10 flex items-center justify-between border-b border-white/10 pb-5">
+                <h2 className="font-serif text-2xl font-light text-white">Envoyer un message</h2>
+                <span className="font-mono text-[10px] tracking-[0.3em] text-white/25">Formulaire</span>
               </div>
-              
-              <div className="grid md:grid-cols-2 gap-6 pb-2">
-                <div>
-                  <label htmlFor="firstName" className="block text-[10px] font-bold tracking-[0.2em] text-white/50 uppercase mb-3">Prénom</label>
-                  <input type="text" id="firstName" name="firstName" maxLength={50} className="w-full bg-navy border-b border-white/20 px-0 py-3 text-white focus:outline-none focus:border-gold transition-all" required />
+
+              <form className="space-y-10" onSubmit={handleSubmit}>
+                {/* Honeypot field - visually hidden, not display:none to fool bots better */}
+                <div style={{ position: 'absolute', left: '-5000px' }} aria-hidden="true">
+                  <input type="text" name="phone_optional" tabIndex={-1} autoComplete="off" defaultValue="" />
                 </div>
-                <div>
-                  <label htmlFor="lastName" className="block text-[10px] font-bold tracking-[0.2em] text-white/50 uppercase mb-3">Nom</label>
-                  <input type="text" id="lastName" name="lastName" maxLength={50} className="w-full bg-navy border-b border-white/20 px-0 py-3 text-white focus:outline-none focus:border-gold transition-all" required />
+
+                <fieldset>
+                  <legend className="mb-6 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.3em] text-gold">
+                    <span className="font-mono text-gold/50">01</span> Vos coordonnées
+                  </legend>
+                  <div className="grid gap-6 md:grid-cols-2">
+                    <div>
+                      <label htmlFor="firstName" className={labelClass}>Prénom</label>
+                      <input type="text" id="firstName" name="firstName" maxLength={50} autoComplete="given-name" className={inputClass} required />
+                    </div>
+                    <div>
+                      <label htmlFor="lastName" className={labelClass}>Nom</label>
+                      <input type="text" id="lastName" name="lastName" maxLength={50} autoComplete="family-name" className={inputClass} required />
+                    </div>
+                    <div className="md:col-span-2">
+                      <label htmlFor="email" className={labelClass}>Email professionnel</label>
+                      <input type="email" id="email" name="email" maxLength={100} autoComplete="email" className={inputClass} required />
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset>
+                  <legend className="mb-6 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.3em] text-gold">
+                    <span className="font-mono text-gold/50">02</span> Votre demande
+                  </legend>
+                  <div className="space-y-6">
+                    <div>
+                      <label htmlFor="subject" className={labelClass}>Objet</label>
+                      <select id="subject" name="subject" className={`${inputClass} appearance-none rounded-none text-white/80`} required defaultValue="">
+                        <option value="" disabled>Sélectionnez un sujet</option>
+                        <option value="consulting">Demande de consulting</option>
+                        <option value="partenariat">Proposition de partenariat</option>
+                        <option value="intervention">Intervention / conférence</option>
+                        <option value="autre">Autre demande</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="message" className={labelClass}>Message</label>
+                      <textarea id="message" name="message" rows={5} maxLength={2000} minLength={10} className={`${inputClass} resize-none`} required />
+                    </div>
+                  </div>
+                </fieldset>
+
+                <div className="border-t border-white/10 pt-8">
+                  <Button type="submit" variant="primary" className="w-full" disabled={isSubmitting}>
+                    {isSubmitting ? 'Envoi...' : 'Envoyer le message'}
+                  </Button>
+                  <p className="mt-4 text-[10px] uppercase leading-relaxed tracking-[0.15em] text-white/25">
+                    Les champs sont transmis au CMS et à la messagerie du site. Aucune donnée n'est partagée avec des tiers.
+                  </p>
                 </div>
-              </div>
-              
-              <div>
-                <label htmlFor="email" className="block text-[10px] font-bold tracking-[0.2em] text-white/50 uppercase mb-3">Email Professionnel</label>
-                <input type="email" id="email" name="email" maxLength={100} className="w-full bg-navy border-b border-white/20 px-0 py-3 text-white focus:outline-none focus:border-gold transition-all" required />
-              </div>
-
-              <div>
-                <label htmlFor="subject" className="block text-[10px] font-bold tracking-[0.2em] text-white/50 uppercase mb-3">Objet</label>
-                <select id="subject" name="subject" className="w-full bg-navy border-b border-white/20 px-0 py-3 text-white/70 focus:outline-none focus:border-gold transition-all appearance-none rounded-none" required>
-                  <option value="">Sélectionnez un sujet</option>
-                  <option value="consulting">Demande de Consulting</option>
-                  <option value="partenariat">Proposition de Partenariat</option>
-                  <option value="intervention">Intervention / Conférence</option>
-                  <option value="autre">Autre demande</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="message" className="block text-[10px] font-bold tracking-[0.2em] text-white/50 uppercase mb-3">Message</label>
-                <textarea id="message" name="message" rows={4} maxLength={2000} className="w-full bg-navy border-b border-white/20 px-0 py-3 text-white focus:outline-none focus:border-gold transition-all resize-none" required></textarea>
-              </div>
-
-              <div className="pt-4">
-                <Button type="submit" variant="primary" className="w-full" disabled={isSubmitting}>
-                  {isSubmitting ? 'Envoi...' : 'Envoyer'}
-                </Button>
-              </div>
-            </form>
+              </form>
+            </div>
           </div>
 
           {/* Contact Details */}
-          <div className="space-y-16">
-            <div>
-              <h3 className="text-[10px] uppercase font-bold tracking-[0.3em] text-white/50 mb-8 border-b border-white/10 pb-4 inline-block">{contactData.title}</h3>
-              <p className="text-white/60 mb-10 leading-relaxed font-light text-sm whitespace-pre-wrap">
-                {contactData.description}
-              </p>
-              
-              <ul className="space-y-8">
-                {contactData.address && (
-                  <li className="flex items-start group">
-                    <div className="w-10 h-10 border border-white/10 flex items-center justify-center shrink-0 text-gold group-hover:border-gold transition-colors">
-                      <MapPin size={16} strokeWidth={1.5} />
-                    </div>
-                    <div className="ml-6">
-                      <span className="block text-[10px] font-bold tracking-[0.3em] text-white/40 uppercase mb-2">Bureau Principal</span>
-                      <span className="text-white font-light whitespace-pre-wrap">{contactData.address}</span>
-                    </div>
-                  </li>
-                )}
-                
-                {contactData.phone && (
-                  <li className="flex items-start group">
-                    <div className="w-10 h-10 border border-white/10 flex items-center justify-center shrink-0 text-gold group-hover:border-gold transition-colors">
-                      <Phone size={16} strokeWidth={1.5} />
-                    </div>
-                    <div className="ml-6">
-                      <span className="block text-[10px] font-bold tracking-[0.3em] text-white/40 uppercase mb-2">Téléphone</span>
-                      <a href={`tel:${contactData.phone.replace(/[^0-9+]/g, '')}`} className="text-white font-light hover:text-gold transition-colors">{contactData.phone}</a>
-                    </div>
-                  </li>
-                )}
+          <div className="lg:col-span-5">
+            <div className="border border-white/10 bg-navy p-7 sm:p-10">
+              <div className="mb-8 border-b border-white/10 pb-5">
+                <h2 className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/50">
+                  {contactData.title || 'Coordonnées'}
+                </h2>
+              </div>
 
-                {contactData.email && (
-                  <li className="flex items-start group">
-                    <div className="w-10 h-10 border border-white/10 flex items-center justify-center shrink-0 text-gold group-hover:border-gold transition-colors">
-                      <Mail size={16} strokeWidth={1.5} />
-                    </div>
-                    <div className="ml-6">
-                      <span className="block text-[10px] font-bold tracking-[0.3em] text-white/40 uppercase mb-2">Email</span>
-                      <a href={`mailto:${contactData.email}`} className="text-white font-light hover:text-gold transition-colors">{contactData.email}</a>
-                    </div>
-                  </li>
-                )}
-              </ul>
+              {hasDirectDetails ? (
+                <ul className="divide-y divide-white/10">
+                  {contactData.address && (
+                    <li className="flex items-start gap-4 py-5 first:pt-0">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-white/10 text-gold">
+                        <MapPin size={16} strokeWidth={1.5} />
+                      </span>
+                      <div>
+                        <span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.25em] text-white/35">Bureau</span>
+                        <span className="text-sm font-light text-white/80 whitespace-pre-wrap">{contactData.address}</span>
+                      </div>
+                    </li>
+                  )}
+                  {contactData.phone && (
+                    <li className="flex items-start gap-4 py-5">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-white/10 text-gold">
+                        <Phone size={16} strokeWidth={1.5} />
+                      </span>
+                      <div>
+                        <span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.25em] text-white/35">Téléphone</span>
+                        <a href={`tel:${contactData.phone.replace(/[^0-9+]/g, '')}`} className="text-sm font-light text-white/80 transition-colors hover:text-gold">{contactData.phone}</a>
+                      </div>
+                    </li>
+                  )}
+                  {contactData.email && (
+                    <li className="flex items-start gap-4 py-5">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-white/10 text-gold">
+                        <Mail size={16} strokeWidth={1.5} />
+                      </span>
+                      <div>
+                        <span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.25em] text-white/35">Email</span>
+                        <a href={`mailto:${contactData.email}`} className="break-all text-sm font-light text-white/80 transition-colors hover:text-gold">{contactData.email}</a>
+                      </div>
+                    </li>
+                  )}
+                </ul>
+              ) : (
+                <>
+                  <EmptyState
+                    title="Coordonnées à venir"
+                    description="Les coordonnées directes seront publiées après validation par le propriétaire du portfolio."
+                    note="Le formulaire reste le canal principal."
+                  />
+                  <div className="mt-8 border-t border-white/10 pt-6">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-gold/70">Zone d'intervention</span>
+                    <p className="mt-2 text-sm font-light leading-relaxed text-white/60">{MPY_IDENTITY.location}</p>
+                    <p className="mt-2 text-[10px] uppercase leading-relaxed tracking-[0.15em] text-white/25">
+                      {MPY_CONTACT.addressNote}
+                    </p>
+                  </div>
+                </>
+              )}
+
+              {contactData.responseTime && (
+                <div className="mt-8 border-t border-white/10 pt-6">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-gold/70">Délai de réponse</span>
+                  <p className="mt-2 text-sm font-light leading-relaxed text-white/50">{contactData.responseTime}</p>
+                </div>
+              )}
             </div>
 
-            <div className="flex gap-4">
-              {socialLinks.map((social) => (
-                <a key={social.id} href={social.url} target="_blank" rel="noreferrer" className="flex items-center justify-center w-12 h-12 border border-white/10 text-white/50 hover:bg-white hover:text-navy-dark transition-colors">
-                  {getSocialIcon(social.platform, 18)}
-                </a>
-              ))}
-            </div>
-            
+            {socialLinks.length > 0 && (
+              <div className="mt-8">
+                <span className="mb-4 block text-[10px] font-bold uppercase tracking-[0.25em] text-white/35">Réseaux</span>
+                <div className="flex flex-wrap gap-3">
+                  {socialLinks.map((social) => (
+                    <a
+                      key={social.id}
+                      href={social.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={social.platform}
+                      className="flex h-12 w-12 items-center justify-center border border-white/10 text-white/50 transition-colors hover:border-gold hover:bg-gold hover:text-navy-dark"
+                    >
+                      {getSocialIcon(social.platform, 18)}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {settings.siteTitle && (
+              <p className="mt-10 font-serif text-2xl italic text-white/15">{settings.siteTitle}</p>
+            )}
           </div>
         </div>
       </Section>

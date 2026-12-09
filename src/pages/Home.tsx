@@ -8,47 +8,12 @@ import { collection, query, onSnapshot, where, doc, limit } from 'firebase/fires
 import { db } from '../config/firebase';
 import { PLATFORM_CONFIG } from '../config/platform';
 import { SEO } from '../components/SEO';
+import { MPY_HOMEPAGE, MPY_EXPERTISE, MPY_PROJECTS } from '../content/mpyContent';
 
 export default function Home() {
-  const [featuredProjects, setFeaturedProjects] = useState<any[]>([]);
-  const [homeServices, setHomeServices] = useState<any[]>([]);
-  const [homeData, setHomeData] = useState<any>({
-    hero: {
-      overtitle: 'PORTFOLIO PROFESSIONNEL',
-      title: 'Mpy Nangkere Bertrand',
-      subtitle: 'Portfolio professionnel',
-      description: "Bienvenue sur le portfolio professionnel de Mpy Nangkere Bertrand. Les contenus détaillés seront publiés au fur et à mesure de leur validation.",
-      primaryButtonText: 'Découvrir le parcours',
-      primaryButtonLink: '/a-propos',
-      secondaryButtonText: 'Voir les projets',
-      secondaryButtonLink: '/portfolio',
-      image: '',
-      expertiseText: 'Parcours, projets\net publications'
-    },
-    aboutPreview: {
-      overtitle: 'Introduction',
-      titlePart1: 'Une présentation ',
-      titleHighlight: 'en cours de finalisation',
-      quote: '',
-      text: "La biographie et le parcours détaillé seront publiés après validation des informations.",
-      image: '',
-      buttonText: 'Lire le parcours',
-      buttonLink: '/a-propos'
-    },
-    servicesPreview: {
-      overtitle: 'Services',
-      title: "Domaines d'Expertise",
-      buttonText: 'Voir toutes mes expertises',
-      buttonLink: '/services'
-    },
-    portfolioPreview: {
-      overtitle: 'Portfolio',
-      title: 'Projets et réalisations',
-      buttonText: 'Voir tous les projets',
-      buttonLink: '/portfolio'
-    },
-    statistics: []
-  });
+  const [featuredProjects, setFeaturedProjects] = useState<any[]>(() => MPY_PROJECTS.slice(0, 2));
+  const [homeServices, setHomeServices] = useState<any[]>(MPY_EXPERTISE);
+  const [homeData, setHomeData] = useState<any>(MPY_HOMEPAGE);
 
   useEffect(() => {
     // Projects
@@ -60,7 +25,8 @@ export default function Home() {
       }))
       .filter((p: any) => p.status !== 'draft')
       .sort((a: any, b: any) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)).slice(0, 2);
-      setFeaturedProjects(projectsData);
+      // Keep the reviewed local content when the CMS collection is empty.
+      if (projectsData.length > 0) setFeaturedProjects(projectsData);
     });
 
     // Home data
@@ -69,7 +35,12 @@ export default function Home() {
       if (docSnap.exists()) {
         const data = docSnap.data();
         setHomeData((prev: any) => ({
-          hero: { ...prev.hero, ...data.hero },
+          ...prev,
+          ...data,
+          hero: { ...prev.hero, ...(data.hero || {}) },
+          aboutPreview: { ...prev.aboutPreview, ...(data.aboutPreview || {}) },
+          servicesPreview: { ...prev.servicesPreview, ...(data.servicesPreview || {}) },
+          portfolioPreview: { ...prev.portfolioPreview, ...(data.portfolioPreview || {}) },
           statistics: data.statistics || prev.statistics
         }));
       }
@@ -79,7 +50,9 @@ export default function Home() {
     const sQuery = query(collection(db, 'services'), where('platformId', '==', PLATFORM_CONFIG.id));
     const unsubscribeServices = onSnapshot(sQuery, (snapshot) => {
         const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })).filter((s: any) => s.status === 'active');
-        setHomeServices(data.sort((a: any, b: any) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0,3));
+        if (data.length > 0) {
+          setHomeServices(data.sort((a: any, b: any) => (a.order || 0) - (b.order || 0)).slice(0, 8));
+        }
     });
 
     return () => {
@@ -129,7 +102,18 @@ export default function Home() {
                   {homeData.hero.subtitle}
                 </span>
               </h1>
-              
+
+              {Array.isArray(homeData.hero.roles) && homeData.hero.roles.length > 0 && (
+                <ul className="mb-8 flex flex-wrap gap-x-6 gap-y-3">
+                  {homeData.hero.roles.map((role: string, i: number) => (
+                    <li key={i} className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
+                      <span className="h-1 w-1 bg-gold" aria-hidden="true" />
+                      {role}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
               <p className="text-lg text-white/50 font-light mb-12 max-w-xl leading-relaxed whitespace-pre-wrap">
                 {homeData.hero.description}
               </p>
@@ -241,20 +225,20 @@ export default function Home() {
       {/* Services Preview */}
       <Section bg="gray">
         <SectionHeader title={homeData.servicesPreview?.title || "Domaines d'Expertise"} subtitle={homeData.servicesPreview?.overtitle || "Services"} centered />
-        <div className="grid md:grid-cols-3 gap-8">
-          {homeServices.map((service, i) => {
+        <div className="grid gap-px overflow-hidden border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+          {homeServices.slice(0, 8).map((service, i) => {
              const Icon = (LucideIcons as any)[service.iconName || 'Target'] || LucideIcons.Target;
              return (
-             <div key={i} className="bg-navy-dark p-10 border border-white/5 hover:border-gold/50 shadow-sm transition-all duration-300 relative group overflow-hidden">
+             <div key={i} className="bg-navy-dark p-8 transition-colors duration-300 hover:bg-navy-light relative group overflow-hidden">
                 <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-gold/50 to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-700"></div>
-                <div className="flex items-start justify-between mb-8">
-                  <Icon className="w-10 h-10 text-gold opacity-80 group-hover:opacity-100 transition-opacity" strokeWidth={1} />
+                <div className="flex items-start justify-between mb-10">
+                  <Icon className="w-8 h-8 text-gold opacity-80 group-hover:opacity-100 transition-opacity" strokeWidth={1} />
                   <span className="text-[10px] font-mono tracking-[0.3em] text-white/25 group-hover:text-gold/60 transition-colors">
                     {(i + 1).toString().padStart(2, '0')}
                   </span>
                 </div>
-                <h3 className="text-2xl font-serif text-white mb-4">{service.title}</h3>
-                <p className="text-white/50 leading-relaxed mb-8 font-light text-sm line-clamp-3">{service.description}</p>
+                <h3 className="text-xl font-serif text-white mb-4 leading-snug">{service.title}</h3>
+                <p className="text-white/50 leading-relaxed mb-6 font-light text-sm line-clamp-3">{service.description}</p>
                 <Link to="/services" className="text-[10px] font-bold tracking-[0.2em] text-white/40 uppercase hover:text-gold flex items-center transition-colors pb-1 border-b border-transparent hover:border-gold w-fit inline-flex mt-auto">
                   Découvrir
                 </Link>
@@ -262,6 +246,12 @@ export default function Home() {
              );
           })}
         </div>
+        {homeServices.length === 0 && (
+          <div className="border border-dashed border-white/15 px-8 py-12 text-center">
+            <p className="font-serif text-xl font-light text-white/60">Domaines d'expertise à publier</p>
+            <p className="mt-3 text-sm font-light text-white/40">Les domaines seront affichés dès qu'ils auront été renseignés dans le CMS.</p>
+          </div>
+        )}
         <div className="text-center mt-16">
            <Button href={homeData.servicesPreview?.buttonLink || "/services"} variant="outline">{homeData.servicesPreview?.buttonText || "Voir toutes mes expertises"}</Button>
         </div>
