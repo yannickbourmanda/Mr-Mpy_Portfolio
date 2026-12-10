@@ -14,8 +14,8 @@ Before release, the owner must approve the hosting account/project, domain, Fire
 - [ ] Confirm client `VITE_FIREBASE_*` values and server `FIREBASE_*` values identify the same approved Mpy project; use the default Firestore database unless named-database Storage rules are implemented and tested.
 - [ ] Set `APP_URL` and exact `ALLOWED_ORIGINS`; configure Resend and Cloudinary only after owner approval.
 - [ ] Run `npm test`, `npm run lint`, and `npm run build`.
-- [ ] Triage `npm audit --omit=dev` findings and resolve the current 46 reported vulnerabilities (19 moderate, 23 high, 4 critical), recording any accepted exception before release.
-- [ ] Validate rules in the `demo-mpy` emulator and review the exact rules diff.
+- [x] Triage the initial 46 production dependency findings (19 moderate, 23 high, 4 critical); `npm audit --omit=dev` now reports 0 findings. Re-run the audit on the release candidate lockfile.
+- [x] Validate rules in the `demo-mpy` emulator; all 5 Firestore/Storage rules tests passed. Review the exact rules diff before any separately approved deployment.
 - [ ] In staging, test login, admin authorization, draft preview, publish/unpublish, public detail URLs, contact failure/success states, and mobile/tablet/desktop routes.
 - [ ] Review the seed dry-run target/count summary; do not run `--confirm` without separate content and data-write approval.
 - [ ] Confirm that the root and route canonical URLs use the approved host. The sitemap currently has no domain-specific entries and must be generated after the domain is confirmed.

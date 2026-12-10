@@ -10,9 +10,15 @@ Phase 6 prepared Firebase Admin service-account configuration, added isolated Fi
 
 Runbooks: [Firebase Integration](./FIREBASE_INTEGRATION_RUNBOOK.md), [External Services](./EXTERNAL_SERVICES_RUNBOOK.md), [Deployment, Acceptance, and Rollback](./DEPLOYMENT_ACCEPTANCE_AND_ROLLBACK.md).
 
-**Current verdict remains no-go.** The unit suite, TypeScript check, and Phase 6 production build passed; the build retains the existing chunk-size and mixed static/dynamic import warnings. Local API environment loading and `/api/health` returned HTTP 200 without a Firebase or provider request. The emulator test command was attempted against the `demo-mpy` project, but the official Firestore emulator binary download terminated before startup, so no rules assertions ran. Port 8080 was already occupied by an unrelated process; local emulator ports are therefore configured as 8180 and 9299. No process was stopped. `npm audit --omit=dev` reported 46 findings (19 moderate, 23 high, 4 critical); these dependency findings have not been individually triaged or changed. No live Firebase request, external service operation, DNS change, seed, or deployment occurred.
+**Current verdict remains no-go.** This remediation updated vulnerable packages and reran unit tests, TypeScript check, production build, dependency audits, API health check, and Firestore/Storage rules tests. `npm audit` and `npm audit --omit=dev` now report zero findings. The build retains the existing chunk-size and mixed static/dynamic import warnings. The isolated API health check returned HTTP 200 without a Firebase or provider request. After the Firebase CLI's initial download failed with `Error: An unexpected error has occurred`, the official emulator JARs were fetched in byte ranges and verified against their published SHA-256 hashes. The `demo-mpy` emulators then started and all five rules tests passed. Emulator ports are 8180 and 9299; no unrelated process was stopped. No live Firebase request, external service operation, DNS change, seed, or deployment occurred.
 
-The configured Storage rules look up `users/{uid}` in Firestore's `(default)` database. A named Firestore database must not be used for a release until Storage authorization is explicitly updated and validated. Package installation reported 54 dependency audit findings after adding the emulator CLI and test harness; no automatic audit fix was applied.
+The configured Storage rules look up `users/{uid}` in Firestore's `(default)` database. Treat the default database as the current implementation assumption, not an owner-confirmed production choice. A named Firestore database must not be used for a release until Storage authorization is explicitly updated and validated. The installed Firebase CLI also emits an engine warning because this environment uses Node 26 while its `superstatic` dependency lists Node 20, 22, and 24.
+
+### Dependency security remediation
+
+The initial production audit contained 46 findings: 19 moderate, 23 high, and 4 critical. The full audit contained 54 findings: 26 moderate, 24 high, and 4 critical. Affected package paths were reviewed. Critical findings included `cross-spawn` through unused `@google/genai`, `proxy-addr` through Express, `tar` through CLI tooling, and `websocket-driver` through the Firebase client SDK. The unused direct `@google/genai` and root `pdfjs-dist` dependencies were removed; `react-pdf` continues to provide its own PDF.js dependency. Build-only packages were moved to `devDependencies`, Firebase and rules-test dependencies were updated compatibly, and Firebase CLI was updated to 15.39.0. Scoped Firebase CLI overrides address remaining vulnerable transitive CLI packages (`@opentelemetry/core`, `glob`, `minimatch`, `tar`, and `uuid`). Safe `npm audit fix` updates also patched compatible direct and transitive dependencies; `npm audit fix --force` was not used.
+
+Final validation on the updated lockfile: `npm audit` reports 0 vulnerabilities (0 moderate, 0 high, 0 critical); `npm audit --omit=dev` reports the same. `npm ls --depth=0` succeeds. See the Firebase runbook for emulator download and database compatibility status.
 
 ## 1. Readiness matrix
 
@@ -21,13 +27,13 @@ The configured Storage rules look up `users/{uid}` in Firestore's `(default)` da
 | TypeScript | ✅ Pass | `npm run lint` (`tsc --noEmit`) |
 | Production build | ✅ Pass | `npm run build`; existing large-chunk and mixed static/dynamic import warnings remain |
 | Vercel static security headers | ⚠️ Configured, preview unverified | CSP and browser security headers are in `vercel.json`; Firebase login/media compatibility requires preview validation |
-| Automated tests | ⚠️ Partial | Phase 5 `npm run test` passed 6 tests; Phase 6 `npm run test:unit` passed 7; rules tests did not start because the emulator download terminated |
-| Production dependencies | ⛔ Blocked | `npm audit --omit=dev` reports 46 findings (19 moderate, 23 high, 4 critical); review and plan compatible upgrades before release |
+| Automated tests | ✅ Local suites pass | `npm run test:unit` passed 7 tests and `npm run test:rules` passed 5 Firestore/Storage rules tests against `demo-mpy` emulators |
+| Production dependencies | ✅ Audit clear | `npm audit` and `npm audit --omit=dev` both report 0 findings after targeted upgrades and compatible fixes |
 | Responsive smoke | ✅ Pass, limited | Eight mapped views at desktop/tablet/mobile; no horizontal overflow after tablet fix; empty CMS data only |
 | Content verification | ✅ Reviewed | `mpyContent.ts` reconciled with S1–S3; Hope Givers stays M2E-attributed; four proposals remain unpublished and anonymous |
 | CMS seed | ✅ Offline plan only | 16 planned creates, 0 updates, 4 drafts, 8 collections; existing-document skip count unknown |
 | Firebase target | ⛔ Blocked | No authorized Mpy project/database or Firebase Admin credentials; local browser config reports `demo-mpy`, which is not an approved seed target |
-| Firestore / Storage rules | ⚠️ Written, unverified | Isolated `demo-mpy` tests are added; first-run Firestore emulator download terminated before assertions; rules are not deployed |
+| Firestore / Storage rules | ✅ Emulator verified | 5 isolated Firestore/Storage rules tests passed against `demo-mpy`; rules are not deployed |
 | Administrator workflow | ⚠️ Not verified | No authorized admin login, emulator, or live CMS session |
 | Contact email | ⚠️ Code tested, delivery unverified | Zod validation, rate limiting, persistence status and failure handling tested without live Firebase/Resend |
 | Cloudinary | ⛔ Blocked | No authorized owner account/configuration; scoped code changes not live-tested |
@@ -87,12 +93,17 @@ Still required:
 
 | Command/check | Result |
 |---|---|
-| `npm run test` | ✅ 6 passed: platform/publication guards, seed planning/idempotency and invalid records, contact failure handling, API platform rejection and rate limiting, unauthenticated admin-route denial |
+| `npm run test:unit` | ✅ 7 passed: Firebase Admin configuration, content/platform/publication guards, seed validation/idempotency, contact failure handling, API platform rejection and rate limiting |
+| `npm run test:rules` | ✅ 5 passed: singleton platform reads, published-vs-draft and foreign details, admin-only CMS/private records, publish/unpublish direct access, and Storage role/type limits |
 | `npm run lint` | ✅ `tsc --noEmit` passed |
 | `npm run build` | ✅ Production build passed; existing chunk-size and mixed static/dynamic import warnings |
+| `npm audit` | ✅ 0 findings after remediation |
+| `npm audit --omit=dev` | ✅ 0 production findings after remediation |
+| `npm ls --depth=0` | ✅ Dependency tree is consistent |
+| API `/api/health` | ✅ HTTP 200 using the app on an isolated local port; no Firebase/provider request |
 | `npm run seed:content -- --plan` | ✅ Offline only; 16 create candidates, 0 updates, 4 drafts, 8 collections; skip count unknown |
 | Browser responsive smoke | ✅ Eight mapped Stitch views at 1440×900, 768×1024, 390×844; no horizontal overflow after fix; Firebase content remained unavailable |
-| Firebase rules/emulator | ⚠️ Not run | `npm run test:rules` could not start because the official emulator binary download terminated |
+| Firebase rules/emulator | ✅ Passed | Firestore/Storage emulators started locally with `demo-mpy`; 5 tests passed, 0 failed. Official binaries were SHA-256 verified. No live Firebase operation was performed. |
 | Live Firestore seed or read | ❌ Not run |
 | Administrator workflow | ⚠️ Not run against authenticated account |
 | Resend/Cloudinary live integration | ❌ Not run |

@@ -26,7 +26,7 @@ The upload code now fails clearly if either the cloud name or preset is missing;
 
 ## Other optional integrations
 
-- `GEMINI_API_KEY` is a server-side secret only if the optional AI feature is enabled.
+- No Gemini API integration is present in application code; do not provision a `GEMINI_API_KEY` for this app.
 - `SOCIAL_WEBHOOK_SECRET` is required before the social webhook accepts requests; webhook-created articles remain drafts.
 - `APP_URL` and `ALLOWED_ORIGINS` must contain the exact owner-approved HTTPS origin(s), without wildcard access. Same-origin API calls remain supported.
 

@@ -29,7 +29,7 @@ Use `.env.example` as a variable-name template only. Local API development loads
 
 ## Local rules test
 
-Requirements: Node.js supported by the installed Firebase CLI, Java, and network access to download the official emulator binaries on first run.
+Requirements: Node.js supported by the installed Firebase CLI, Java, and network access to download the official emulator binaries on first run. The current CLI is `firebase-tools` 15.39.0. This environment uses Node 26; its `superstatic` dependency declares Node 20, 22, and 24, so use a supported Node release for reproducible emulator runs.
 
 ```powershell
 npm run test:rules
@@ -42,6 +42,16 @@ npm test
 ```
 
 The emulator suite covers singleton platform matching, platform/status-constrained public queries, direct draft and foreign-document denial, admin/non-admin Firestore operations, private media, and Storage MIME/role controls.
+
+**Current validation result:** The first `npm run test:rules` attempt failed with `Error: An unexpected error has occurred` while downloading `cloud-firestore-emulator-v1.22.0.jar`. The official Firestore and Storage emulator JARs were then fetched from the configured Google Cloud Storage URLs using parallel byte-range requests and verified against the CLI-published SHA-256 values (Firestore `9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c`; Storage `0cd52db6f6271d62078f805220706377c849220b73bd68aa27078d977df9c900`). Retrying `npm run test:rules` started both emulators and passed all 5 tests (0 failed). The Firestore emulator emitted Java `sun.misc.Unsafe` deprecation warnings; the test process completed successfully. No live Firebase service was contacted.
+
+### Database compatibility
+
+Firestore rules resolve administrator records using the active database variable in `/databases/$(database)/documents/...`. Storage rules explicitly read administrator records from `/databases/(default)/documents/users/...`. Therefore:
+
+- The default Firestore database is the only database configuration currently compatible with both rules files.
+- Named-database compatibility is **not implemented or verified** for Storage authorization; do not select a named database until that lookup is deliberately redesigned and emulator-tested.
+- No production database choice is owner-confirmed. Treat `(default)` as a documented implementation assumption, not proof of the production configuration.
 
 ## Staging and live change gates
 
