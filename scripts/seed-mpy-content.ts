@@ -87,7 +87,7 @@ async function main(): Promise<void> {
   }
 
   const projectId = process.env.FIREBASE_PROJECT_ID || '(not configured)';
-  const databaseId = process.env.FIREBASE_DATABASE_ID || '(default)';
+  const databaseId = '(default)';
   const records = buildSeedRecords(PLATFORM_CONFIG.id);
 
   if (isPlan) {
@@ -104,12 +104,9 @@ async function main(): Promise<void> {
   if (projectId === '(not configured)') {
     throw new Error('Live inspection requires an explicit FIREBASE_PROJECT_ID; the public VITE project ID is not accepted.');
   }
-  if (databaseId === 'ai-studio-fc468da0-1e1a-400e-88e6-f4b08255ca24') {
-    throw new Error('Refusing to access the previous owner’s Firestore database.');
-  }
 
   const app = initializeAdminApp(projectId);
-  const db = databaseId === '(default)' ? getFirestore(app) : getFirestore(app, databaseId);
+  const db = getFirestore(app);
   const refs = records.map(({ path }) => db.doc(path));
 
   let existingPaths: Set<string>;

@@ -16,13 +16,15 @@ The current five-per-ten-minute limit is in-memory and per serverless instance, 
 
 ## Cloudinary
 
-Required settings:
+Required server-side settings:
 
-- `VITE_CLOUDINARY_CLOUD_NAME`: public account identifier.
-- `VITE_CLOUDINARY_UPLOAD_PRESET`: owner-approved unsigned preset configured with appropriate upload restrictions.
-- `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`: server-only credentials for destructive API operations.
+- `CLOUDINARY_CLOUD_NAME`
+- `CLOUDINARY_API_KEY`
+- `CLOUDINARY_API_SECRET`
 
-The upload code now fails clearly if either the cloud name or preset is missing; it no longer assumes a preset named `portfolio_upload`. The server validates Firebase administrator identity and Mpy media/folder ownership before delete or rename operations. These paths have only been tested for unauthenticated rejection; no Cloudinary account or asset was contacted.
+The browser requests short-lived signed upload parameters from Express after Firebase ID-token and administrator-role verification. The server selects the platform and Cloudinary resource/delivery type, validates the requested file policy, verifies the Cloudinary response signature, fetches provider-side asset metadata, and writes verified media metadata to Firestore. No unsigned preset or Firebase Cloud Storage is used. Images use `image`, videos use `video`, and documents use `raw`; restricted documents use Cloudinary `authenticated` delivery and an expiring administrator download URL.
+
+Deletion and folder changes use server-side metadata and role checks. Referenced assets cannot be deleted. Unit tests use mocked Firestore and Cloudinary operations; no Cloudinary account or asset has been contacted. Confirm that the owner's plan supports required resource types and authenticated delivery before staging.
 
 ## Other optional integrations
 

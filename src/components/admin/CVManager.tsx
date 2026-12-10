@@ -57,11 +57,6 @@ export default function CVManager() {
     try {
       // Dynamic import
       const { uploadToCloudinary, deleteCloudinaryMediaByUrl } = await import('../../services/cloudinary');
-      
-      // If we have an existing CV, delete it from Cloudinary
-      if (cv?.url) {
-        await deleteCloudinaryMediaByUrl(cv.url).catch(err => console.warn("Failed to delete old CV", err));
-      }
 
       // Upload to Cloudinary
       const result = await uploadToCloudinary(file, 'Documents/CV', setUploadProgress);
@@ -78,6 +73,14 @@ export default function CVManager() {
       await setDoc(doc(db, 'settings', PLATFORM_CONFIG.cvDocumentId), newCvData);
       setCv(newCvData);
       toast.success('CV mis à jour avec succès');
+      if (cv?.url && cv.url !== result.secure_url) {
+        try {
+          await deleteCloudinaryMediaByUrl(cv.url);
+        } catch (cleanupError) {
+          const reason = cleanupError instanceof Error ? cleanupError.message : 'Erreur inconnue.';
+          toast.warning(`Le nouveau CV est enregistré, mais l'ancien média n'a pas été supprimé. ${reason}`);
+        }
+      }
 
     } catch (error: any) {
       console.error("Upload error:", error);
@@ -95,16 +98,20 @@ export default function CVManager() {
     if (!window.confirm('Voulez-vous vraiment supprimer le CV ?')) return;
 
     try {
-      if (cv?.url) {
-        const { deleteCloudinaryMediaByUrl } = await import('../../services/cloudinary');
-        await deleteCloudinaryMediaByUrl(cv.url);
-      }
-      
       await setDoc(doc(db, 'settings', PLATFORM_CONFIG.cvDocumentId), {
         platformId: PLATFORM_CONFIG.id,
         deletedAt: new Date().toISOString(),
       }, { merge: false });
       setCv(null);
+      if (cv?.url) {
+        const { deleteCloudinaryMediaByUrl } = await import('../../services/cloudinary');
+        try {
+          await deleteCloudinaryMediaByUrl(cv.url);
+        } catch (cleanupError) {
+          const reason = cleanupError instanceof Error ? cleanupError.message : 'Erreur inconnue.';
+          toast.warning(`Le CV a été retiré du site, mais son ancien média n'a pas été supprimé. ${reason}`);
+        }
+      }
       toast.success('CV supprimé avec succès');
     } catch (error) {
       console.error("Delete error:", error);

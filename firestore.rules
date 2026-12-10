@@ -134,9 +134,7 @@ service cloud.firestore {
 
     match /media/{docId} {
       allow read: if isAdmin() && isMpyRecord();
-      allow create: if isAdmin() && isNewMpyRecord();
-      allow update: if isAdmin() && isMpyRecord() && isNewMpyRecord();
-      allow delete: if isAdmin() && isMpyRecord();
+      allow write: if false;
     }
 
     match /users/{userId} {

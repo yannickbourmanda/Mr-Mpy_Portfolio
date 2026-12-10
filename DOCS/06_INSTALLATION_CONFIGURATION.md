@@ -109,17 +109,13 @@ VITE_FIREBASE_AUTH_DOMAIN=
 
 VITE_FIREBASE_PROJECT_ID=
 
-VITE_FIREBASE_STORAGE_BUCKET=
-
 VITE_FIREBASE_MESSAGING_SENDER_ID=
 
 VITE_FIREBASE_APP_ID=
 
 # Cloudinary
 
-VITE_CLOUDINARY_CLOUD_NAME=
-
-VITE_CLOUDINARY_UPLOAD_PRESET=
+CLOUDINARY_CLOUD_NAME=
 
 CLOUDINARY_API_KEY=
 
@@ -183,29 +179,12 @@ Créer un compte :
 
 https://cloudinary.com
 
-Créer un Upload Preset
-
-Mode
-
-Unsigned
-
-Nom conseillé
-
-portfolio_upload
-
-Renseigner ensuite
-
-VITE_CLOUDINARY_CLOUD_NAME
-
-VITE_CLOUDINARY_UPLOAD_PRESET
-
-Pour la suppression automatique
-
-Ajouter également
+CLOUDINARY_CLOUD_NAME
 
 CLOUDINARY_API_KEY
-
 CLOUDINARY_API_SECRET
+
+Les téléversements utilisent des signatures Cloudinary générées par l'API Express après vérification du rôle administrateur Firebase. Aucun preset non signé ni stockage Firebase Storage n'est requis.
 
 9. Configuration Resend
 
@@ -381,7 +360,7 @@ Les images ne s'affichent pas
 Vérifier :
 
 Cloud Name
-Upload Preset
+Les variables CLOUDINARY_API_KEY et CLOUDINARY_API_SECRET côté serveur
 Connexion Internet
 Impossible d'envoyer un email
 

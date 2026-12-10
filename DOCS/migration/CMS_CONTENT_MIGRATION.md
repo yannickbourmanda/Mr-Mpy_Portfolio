@@ -95,11 +95,11 @@ No deployment, live seed, backup overwrite, or external-account operation was pe
 
 ## 7. Rollback
 
-The seed does not overwrite existing records; any documents it creates can be removed by their explicit IDs after review. Do not switch `PLATFORM_CONFIG.id` back to the previous owner. Do not deploy the revised Firestore/Storage rules until the target Firebase project and administrator access have been independently confirmed.
+The seed does not overwrite existing records; any documents it creates can be removed by their explicit IDs after review. Do not switch `PLATFORM_CONFIG.id` back to the previous owner. Do not deploy the revised Firestore rules until the target Firebase project and administrator access have been independently confirmed.
 
-## 8. Phase 6 configuration notes
+## 8. Firebase and media configuration
 
 - Server Admin credentials may use `FIREBASE_SERVICE_ACCOUNT_JSON` or trusted-host Application Default Credentials; the service-account project is checked against `FIREBASE_PROJECT_ID`.
-- Admin Firestore no longer inherits `VITE_FIREBASE_DATABASE_ID`. Client and server project/database values must be deliberately aligned.
-- Storage rules read administrator roles from Firestore's `(default)` database. Named database deployments remain unsupported until that authorization path is updated and tested.
-- Phase 6 operational instructions and remaining authorization gates are recorded in [FIREBASE_INTEGRATION_RUNBOOK.md](./FIREBASE_INTEGRATION_RUNBOOK.md), [EXTERNAL_SERVICES_RUNBOOK.md](./EXTERNAL_SERVICES_RUNBOOK.md), and [DEPLOYMENT_ACCEPTANCE_AND_ROLLBACK.md](./DEPLOYMENT_ACCEPTANCE_AND_ROLLBACK.md).
+- Browser Firestore and Firebase Admin use the default `(default)` database only; named database selection is not supported.
+- Firebase Cloud Storage and Storage rules are no longer part of the application. Cloudinary signed uploads are authorized by server-side Firebase ID-token and Firestore administrator checks.
+- Current setup and release gates are recorded in [FIREBASE_INTEGRATION_RUNBOOK.md](./FIREBASE_INTEGRATION_RUNBOOK.md), [EXTERNAL_SERVICES_RUNBOOK.md](./EXTERNAL_SERVICES_RUNBOOK.md), [ENVIRONMENT_VARIABLE_MATRIX.md](./ENVIRONMENT_VARIABLE_MATRIX.md), and [DEPLOYMENT_ACCEPTANCE_AND_ROLLBACK.md](./DEPLOYMENT_ACCEPTANCE_AND_ROLLBACK.md).

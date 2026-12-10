@@ -265,17 +265,19 @@ VITE_FIREBASE_AUTH_DOMAIN=
 
 VITE_FIREBASE_PROJECT_ID=
 
-VITE_FIREBASE_STORAGE_BUCKET=
-
 VITE_FIREBASE_MESSAGING_SENDER_ID=
 
 VITE_FIREBASE_APP_ID=
 
-VITE_CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_CLOUD_NAME=
 
-VITE_CLOUDINARY_UPLOAD_PRESET=
+CLOUDINARY_API_KEY=
+
+CLOUDINARY_API_SECRET=
 
 RESEND_API_KEY=
+
+RESEND_FROM=
 
 CONTACT_EMAIL=
 
@@ -287,8 +289,10 @@ VITE_GA_MEASUREMENT_ID=
 Le détail de chaque variable est expliqué dans :
 
 ```
-docs/ENVIRONMENT_VARIABLES.md
+DOCS/migration/ENVIRONMENT_VARIABLE_MATRIX.md
 ```
+
+Les téléversements utilisent des signatures Cloudinary générées par l'API Express après vérification du rôle administrateur Firebase. Aucun preset non signé ni stockage Firebase Storage n'est requis.
 
 ---
 

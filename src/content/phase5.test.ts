@@ -120,6 +120,12 @@ after(async () => {
   });
 });
 
+test('API health endpoint responds without contacting external services', async () => {
+  const response = await fetch(`${apiBaseUrl}/api/health`);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json() as { status: string }).status, 'ok');
+});
+
 test('contact and project API reject invalid or foreign platform requests without external services', async () => {
   const invalidContact = await fetch(`${apiBaseUrl}/api/contact`, {
     method: 'POST',

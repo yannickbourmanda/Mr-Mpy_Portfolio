@@ -1,4 +1,3 @@
-import { deleteCloudinaryMediaByUrl } from '../../services/cloudinary';
 import { getDoc } from 'firebase/firestore';
 import React, { useEffect, useState } from 'react';
 import { collection, query, onSnapshot, doc, deleteDoc, addDoc, updateDoc, serverTimestamp, where } from 'firebase/firestore';
@@ -50,13 +49,6 @@ export default function AdminPublicationsManager() {
               toast.error('Publication introuvable pour cette plateforme');
               return;
             }
-      const pData = pubDoc.data();
-      if (pData?.image) {
-        await deleteCloudinaryMediaByUrl(pData.image);
-      }
-      if (pData?.attachmentUrl) {
-        await deleteCloudinaryMediaByUrl(pData.attachmentUrl);
-      }
       await deleteDoc(doc(db, 'publications', id));
       toast.success('Publication supprimée');
     } catch (error) {

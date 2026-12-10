@@ -68,16 +68,18 @@ All image `alt` text is either the content title or an explicit description; no 
 
 ## 4. Upload pipeline
 
-- Uploads go to Cloudinary via `src/services/cloudinary.ts` using `VITE_CLOUDINARY_CLOUD_NAME` and `VITE_CLOUDINARY_UPLOAD_PRESET`.
-- Metadata is mirrored to the Firestore `media` collection.
-- Deletion and folder rename go through authenticated backend routes (`/api/cloudinary/delete`, `/api/cloudinary/rename-folder`).
-- The upload preset is currently **unsigned** from the browser. This is convenient for the admin but means the preset itself must be restricted (allowed formats, max size, folder) in the Cloudinary console. See `PRODUCTION_READINESS.md`.
+- The authenticated browser requests signed Cloudinary parameters from Express. The server derives the platform/folder, validates extension/MIME/size, assigns the resource and access type, and does not expose the API secret.
+- Uploads go directly from the browser to Cloudinary with a short-lived signature. Images use `image`, videos use `video`, and documents use `raw`.
+- Express verifies the Cloudinary response signature, resource type, format, URL and actual byte count before persisting asset metadata in the admin-only Firestore `media` collection.
+- Public content uses `upload` delivery. Restricted documents use Cloudinary `authenticated` delivery and an administrator-only expiring download link.
+- Deletion and folder rename go through authenticated backend routes. Deletion resolves server-side metadata and refuses assets referenced by Mpy CMS content.
+- Firebase Cloud Storage, its SDK initialization, rules, bucket, and emulator are not used. No unsigned Cloudinary preset is required.
 
 ### Required production settings
 
 | Setting | Recommendation |
 |---------|----------------|
-| Upload preset | Restrict to images/PDF, max 10 MB, forced folder `portfolio-mpy` |
+| Signed upload | Verify owner-approved Cloudinary limits, allowed formats, resource types, and maximum sizes in staging |
 | Transformations | `f_auto,q_auto`, responsive widths 480/960/1440 |
 | Formats | AVIF/WebP delivery, JPEG fallback |
 | Naming | `portfolio-mpy/{section}/{slug}-{timestamp}` |

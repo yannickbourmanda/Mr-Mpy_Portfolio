@@ -1,5 +1,7 @@
 # Functionality and Test Audit
 
+> Historical audit snapshot from before signed Cloudinary uploads were implemented. Refer to the current migration runbooks for current behavior and validation.
+
 ## Verification legend
 
 - Implemented: direct source implementation found.

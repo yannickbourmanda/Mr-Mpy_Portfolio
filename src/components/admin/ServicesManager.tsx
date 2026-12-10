@@ -1,5 +1,3 @@
-import { deleteCloudinaryMediaByUrl } from '../../services/cloudinary';
-import { getDoc } from 'firebase/firestore';
 import React, { useEffect, useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -60,12 +58,6 @@ export default function AdminServicesManager() {
 
   const handleDelete = async (id: string) => {
     if (confirm('Êtes-vous sûr de vouloir supprimer ce service ?')) {
-      
-      const serviceDoc = await getDoc(doc(db, 'services', id));
-      const pData = serviceDoc.data();
-      if (pData?.iconImage) {
-        await deleteCloudinaryMediaByUrl(pData.iconImage);
-      }
       await deleteDoc(doc(db, 'services', id));
       toast.success('Service supprimé');
     }

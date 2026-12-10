@@ -76,7 +76,6 @@ app.use(
               "blob:",
               "https://res.cloudinary.com",
               "https://images.unsplash.com",
-              "https://firebasestorage.googleapis.com",
               "https://*.googleusercontent.com",
             ],
             connectSrc: [

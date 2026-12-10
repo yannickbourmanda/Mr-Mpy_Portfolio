@@ -1,5 +1,7 @@
 # Repository Structure
 
+> Historical repository snapshot. Firebase Storage rules shown below were removed in the later Cloudinary-only media migration.
+
 ## Root
 
 ```text

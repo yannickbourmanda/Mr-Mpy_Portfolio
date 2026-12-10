@@ -1,5 +1,7 @@
 # Ownership Migration Roadmap
 
+> Historical roadmap snapshot. Storage-rule and unsigned-preset steps below are superseded by the current Cloudinary-only architecture and signed-upload implementation.
+
 ## Execution principle
 
 Preserve the application implementation and visual identity. Change CMS content, owner identity, external ownership, account security, and credentials only after approved migration inputs are available.

@@ -16,7 +16,6 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore';
-import { ref, uploadBytes } from 'firebase/storage';
 
 const projectId = 'demo-mpy';
 const platformId = 'portfolio-mpy-nangkere-bertrand';
@@ -28,7 +27,6 @@ before(async () => {
   testEnv = await initializeTestEnvironment({
     projectId,
     firestore: { rules: readFileSync('firestore.rules', 'utf8') },
-    storage: { rules: readFileSync('storage.rules', 'utf8') },
   });
 });
 
@@ -134,6 +132,7 @@ test('only Mpy administrators can manage CMS records and private media', async (
     { path: 'users/admin-user', data: { role: 'admin' } },
     { path: 'users/regular-user', data: { role: 'user' } },
     { path: 'media/private-file', data: { platformId, secure_url: 'https://example.test/file' } },
+    { path: 'cloudinary_upload_intents/private-intent', data: { platformId, publicId: 'private' } },
     { path: 'categories/private-category', data: { platformId, name: 'Private' } },
     { path: 'contact_messages/private-message', data: { platformId, message: 'Private message' } },
   ]);
@@ -161,8 +160,14 @@ test('only Mpy administrators can manage CMS records and private media', async (
   await assertSucceeds(getDoc(doc(regularDb, 'users/regular-user')));
   await assertFails(getDoc(doc(publicDb, 'users/admin-user')));
   await assertSucceeds(getDoc(doc(adminDb, 'media/private-file')));
+  await assertFails(setDoc(doc(adminDb, 'media/client-created'), {
+    platformId,
+    public_id: `${platformId}/client-created.png`,
+  }));
   await assertFails(getDoc(doc(publicDb, 'media/private-file')));
   await assertFails(getDoc(doc(regularDb, 'media/private-file')));
+  await assertFails(getDoc(doc(adminDb, 'cloudinary_upload_intents/private-intent')));
+  await assertFails(getDoc(doc(publicDb, 'cloudinary_upload_intents/private-intent')));
 });
 
 test('admin publication changes affect public direct-detail access', async () => {
@@ -183,29 +188,4 @@ test('admin publication changes affect public direct-detail access', async () =>
     status: 'draft',
   }));
   await assertFails(getDoc(doc(publicDb, 'projects/lifecycle-project')));
-});
-
-test('Storage permits only authenticated administrators and approved file types', async () => {
-  await seedFirestore([
-    { path: 'users/storage-admin', data: { role: 'admin' } },
-    { path: 'users/storage-user', data: { role: 'user' } },
-  ]);
-
-  const adminStorage = getTestEnvironment().authenticatedContext('storage-admin').storage();
-  const regularStorage = getTestEnvironment().authenticatedContext('storage-user').storage();
-  const publicStorage = getTestEnvironment().unauthenticatedContext().storage();
-  const pdf = new Uint8Array([37, 80, 68, 70]);
-
-  await assertSucceeds(uploadBytes(ref(adminStorage, 'documents/approved.pdf'), pdf, {
-    contentType: 'application/pdf',
-  }));
-  await assertFails(uploadBytes(ref(regularStorage, 'documents/denied.pdf'), pdf, {
-    contentType: 'application/pdf',
-  }));
-  await assertFails(uploadBytes(ref(publicStorage, 'documents/denied.pdf'), pdf, {
-    contentType: 'application/pdf',
-  }));
-  await assertFails(uploadBytes(ref(adminStorage, 'documents/denied.txt'), pdf, {
-    contentType: 'text/plain',
-  }));
 });

@@ -10,8 +10,8 @@
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
     "seed:content": "tsx scripts/seed-mpy-content.ts",
-    "test:unit": "tsx --test src/content/phase5.test.ts api/firebase-admin.test.ts",
-    "test:rules": "firebase emulators:exec --project demo-mpy --only firestore,storage \"tsx --test tests/firebase-rules.test.ts\"",
+    "test:unit": "tsx --test src/content/phase5.test.ts api/firebase-admin.test.ts api/cloudinary.test.ts",
+    "test:rules": "firebase emulators:exec --project demo-mpy --only firestore \"tsx --test tests/firebase-rules.test.ts\"",
     "test": "npm run test:unit && npm run test:rules"
   },
   "dependencies": {
@@ -19,6 +19,7 @@
     "@fontsource-variable/geist": "^5.2.9",
     "@hookform/resolvers": "^5.4.0",
     "class-variance-authority": "^0.7.1",
+    "cloudinary": "^2.11.0",
     "clsx": "^2.1.1",
     "cors": "^2.8.6",
     "date-fns": "^4.4.0",

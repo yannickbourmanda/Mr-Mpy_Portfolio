@@ -1,4 +1,3 @@
-import { deleteCloudinaryMediaByUrl } from '../../services/cloudinary';
 import React, { useEffect, useState } from "react";
 import { logActivity } from "../../services/activityService";
 import {

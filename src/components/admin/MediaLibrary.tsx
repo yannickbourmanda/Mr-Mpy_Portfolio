@@ -2,13 +2,10 @@ import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, Upload, Copy, Trash2, ImageIcon, FileText, Video, RefreshCw, Folder, ChevronLeft, Loader2, Filter, ArrowUpDown } from 'lucide-react';
+import { Search, Upload, Copy, Trash2, ImageIcon, FileText, Video, Folder, ChevronLeft, Loader2, Filter, ArrowUpDown, Download } from 'lucide-react';
 import { useMedia } from '../../hooks/useMedia';
-import { deleteCloudinaryMedia, uploadToCloudinary } from '../../services/cloudinary';
+import { deleteCloudinaryMedia, getRestrictedDownloadUrl, uploadToCloudinary } from '../../services/cloudinary';
 import { toast } from 'sonner';
-import { doc, getDocs, collection, updateDoc, query, where } from 'firebase/firestore';
-import { db } from '../../config/firebase';
-import { PLATFORM_CONFIG } from '../../config/platform';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function AdminMediaLibrary() {
@@ -17,6 +14,7 @@ export default function AdminMediaLibrary() {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [currentPath, setCurrentPath] = useState('');
+  const [accessStatus, setAccessStatus] = useState<'public' | 'restricted'>('public');
   
   // Filters and sort
   const [filterType, setFilterType] = useState('all'); // all, image, video, document
@@ -37,7 +35,7 @@ export default function AdminMediaLibrary() {
       for(let i = 0; i < files.length; i++) {
         await uploadToCloudinary(files[i], targetFolder, (prog) => {
            setUploadProgress(Math.round(((i) / total) * 100 + (prog / total)));
-        });
+        }, accessStatus);
       }
       toast.success(`${files.length} fichier(s) ajouté(s)`);
     } catch (error: any) {
@@ -49,72 +47,30 @@ export default function AdminMediaLibrary() {
     }
   };
 
-  const updateUrlInCollections = async (oldUrl: string, newUrl: string) => {
-    const collectionsToUpdate = [
-      { name: 'projects', fields: ['coverImage'], arrayFields: ['galleryImages'] },
-      { name: 'articles', fields: ['coverImage'], arrayFields: ['galleryImages'] },
-      { name: 'services', fields: ['iconImage'] },
-      { name: 'settings', fields: ['logo', 'heroBg', 'contactImage'] },
-      { name: 'publications', fields: ['image'] },
-      { name: 'about', fields: ['profileImage', 'teamImage', 'signatureImage'] },
-    ];
-
-    for (const { name, fields, arrayFields } of collectionsToUpdate) {
-      const querySnapshot = await getDocs(query(
-        collection(db, name),
-        where('platformId', '==', PLATFORM_CONFIG.id),
-      ));
-      for (const document of querySnapshot.docs) {
-        const data = document.data();
-        const updates: any = {};
-        let needsUpdate = false;
-
-        if (fields) {
-          for (const field of fields) {
-            if (data[field] === oldUrl) {
-              updates[field] = newUrl;
-              needsUpdate = true;
-            } else if (data[field]?.url === oldUrl) {
-              updates[field] = { ...data[field], url: newUrl };
-              needsUpdate = true;
-            }
-          }
-        }
-        if (arrayFields) {
-          for (const field of arrayFields) {
-            if (data[field] && Array.isArray(data[field])) {
-              const newArray = data[field].map((item: any) => {
-                if (typeof item === 'string' && item === oldUrl) return newUrl;
-                if (typeof item === 'object' && item.url === oldUrl) return { ...item, url: newUrl };
-                return item;
-              });
-              if (JSON.stringify(newArray) !== JSON.stringify(data[field])) {
-                updates[field] = newArray;
-                needsUpdate = true;
-              }
-            }
-          }
-        }
-
-        if (needsUpdate) {
-          await updateDoc(doc(db, name, document.id), updates);
-        }
+  const handleDelete = async (file: any) => {
+    if (window.confirm("Êtes-vous sûr de vouloir supprimer ce média définitivement ?")) {
+      try {
+        await deleteCloudinaryMedia(file.id);
+        toast.success("Média supprimé");
+      } catch (error: any) {
+        toast.error(error.message || "Erreur lors de la suppression");
       }
     }
   };
 
-  const handleDelete = async (file: any) => {
-    if (window.confirm("Êtes-vous sûr de vouloir supprimer ce média définitivement ?")) {
-      try {
-        await deleteCloudinaryMedia(file.id, file.public_id);
-        const fileUrl = file.secure_url || file.url;
-        if (fileUrl) {
-          await updateUrlInCollections(fileUrl, '');
-        }
-        toast.success("Média supprimé");
-      } catch (error: any) {
-        toast.error("Erreur lors de la suppression");
-      }
+  const handleRestrictedDownload = async (assetId: string) => {
+    const downloadWindow = window.open('about:blank', '_blank');
+    if (!downloadWindow) {
+      toast.error('Autorisez les fenêtres contextuelles pour télécharger ce document.');
+      return;
+    }
+    try {
+      const url = await getRestrictedDownloadUrl(assetId);
+      downloadWindow.opener = null;
+      downloadWindow.location.href = url;
+    } catch (error: any) {
+      downloadWindow.close();
+      toast.error(error.message || 'Erreur lors du téléchargement');
     }
   };
 
@@ -220,6 +176,9 @@ export default function AdminMediaLibrary() {
             multiple
             onChange={handleUpload}
             disabled={isUploading}
+            accept={accessStatus === 'restricted'
+              ? '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip'
+              : '.jpg,.jpeg,.png,.webp,.gif,.mp4,.mov,.webm,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip'}
           />
           {isUploading ? (
             <Button disabled className="bg-navy text-white min-w-[140px]">
@@ -227,10 +186,21 @@ export default function AdminMediaLibrary() {
               {uploadProgress}%
             </Button>
           ) : (
-            <Button onClick={() => uploadInputRef.current?.click()} className="bg-navy hover:bg-navy-light text-white dark:bg-white dark:text-navy dark:hover:bg-slate-200">
-              <Upload className="mr-2 h-4 w-4" />
-              Ajouter des fichiers
-            </Button>
+            <div className="flex items-center gap-2">
+              <Select value={accessStatus} onValueChange={(value: 'public' | 'restricted') => setAccessStatus(value)}>
+                <SelectTrigger aria-label="Accès des nouveaux médias" className="w-[165px] h-9">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="public">Accès public</SelectItem>
+                  <SelectItem value="restricted">Documents restreints</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button onClick={() => uploadInputRef.current?.click()} className="bg-navy hover:bg-navy-light text-white dark:bg-white dark:text-navy dark:hover:bg-slate-200">
+                <Upload className="mr-2 h-4 w-4" />
+                Ajouter des fichiers
+              </Button>
+            </div>
           )}
         </div>
       </div>
@@ -342,6 +312,7 @@ export default function AdminMediaLibrary() {
                       const fileUrl = file.secure_url || file.url;
                       const isVideo = file.resource_type === 'video' || (file.type && file.type.includes('video'));
                       const isImage = file.resource_type === 'image' || (file.type && file.type.includes('image'));
+                      const isRestricted = file.accessStatus === 'restricted';
                       
                       return (
                       <div key={file.id} className="relative group rounded-lg overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/20 aspect-square shadow-sm">
@@ -369,9 +340,16 @@ export default function AdminMediaLibrary() {
                         )}
                         
                         <div className="absolute inset-0 bg-navy-dark/80 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 backdrop-blur-sm">
-                          <Button size="sm" variant="secondary" onClick={(e) => { e.stopPropagation(); handleCopyUrl(fileUrl); }} className="w-28 h-8 text-xs bg-white text-navy hover:bg-slate-100">
-                            <Copy className="mr-2 h-3 w-3" /> Copier
-                          </Button>
+                          {!isRestricted && (
+                            <Button size="sm" variant="secondary" onClick={(e) => { e.stopPropagation(); handleCopyUrl(fileUrl); }} className="w-28 h-8 text-xs bg-white text-navy hover:bg-slate-100">
+                              <Copy className="mr-2 h-3 w-3" /> Copier
+                            </Button>
+                          )}
+                          {isRestricted && (
+                            <Button size="sm" variant="secondary" onClick={(e) => { e.stopPropagation(); void handleRestrictedDownload(file.id); }} className="w-28 h-8 text-xs bg-white text-navy hover:bg-slate-100">
+                              <Download className="mr-2 h-3 w-3" /> Télécharger
+                            </Button>
+                          )}
                           {isImage && (
                             <Button size="sm" variant="secondary" onClick={(e) => { e.stopPropagation(); window.open(fileUrl, '_blank'); }} className="w-28 h-8 text-xs bg-white text-navy hover:bg-slate-100">
                               <ImageIcon className="mr-2 h-3 w-3" /> Voir

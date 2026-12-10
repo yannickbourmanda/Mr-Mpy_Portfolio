@@ -1,173 +1,184 @@
 import { auth, db } from '../config/firebase';
-import { collection, addDoc, serverTimestamp, doc, deleteDoc, getDoc, getDocs, query, where, updateDoc } from 'firebase/firestore';
+import { collection, getDocs, query, where } from 'firebase/firestore';
 import { PLATFORM_CONFIG } from '../config/platform';
 
-async function authorizationHeaders(): Promise<Record<string, string>> {
-  const token = await auth.currentUser?.getIdToken();
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
+type CloudinaryAccessStatus = 'public' | 'restricted';
 
 export interface CloudinaryMedia {
   id?: string;
+  assetId: string;
   secure_url: string;
+  secureUrl: string;
   public_id: string;
-  asset_id: string;
-  resource_type: string;
+  publicId: string;
+  resource_type: 'image' | 'video' | 'raw';
+  resourceType: 'image' | 'video' | 'raw';
   width: number;
   height: number;
   duration?: number;
   format: string;
   bytes: number;
-  createdAt: any;
+  createdAt: Date | { seconds: number };
   folder: string;
-  name: string; // to keep original name
+  name: string;
   platformId: string;
-  // Legacy fields so the UI doesn't crash if it expects them
+  accessStatus: CloudinaryAccessStatus;
+  ownerUid: string;
+  mimeType: string;
+  deliveryType: 'upload' | 'authenticated';
   url?: string;
   type?: string;
   size?: number;
 }
 
+interface SignedUpload {
+  cloudName: string;
+  apiKey: string;
+  signature: string;
+  timestamp: number;
+  parameters: Record<string, string | number | boolean>;
+  intentId: string;
+  publicId: string;
+  resourceType: 'image' | 'video' | 'raw';
+  deliveryType: 'upload' | 'authenticated';
+  uploadUrl: string;
+}
+
+async function authorizationHeaders(): Promise<Record<string, string>> {
+  const token = await auth.currentUser?.getIdToken();
+  if (!token) throw new Error('You must be signed in as an administrator to manage media.');
+  return { Authorization: `Bearer ${token}` };
+}
+
+async function responseError(response: Response, action: string): Promise<Error> {
+  let message = `${action} failed (HTTP ${response.status}).`;
+  try {
+    const body = await response.json() as { error?: unknown };
+    if (typeof body.error === 'string') message = body.error;
+  } catch {
+    // Keep the HTTP status as the actionable error when the API response is not JSON.
+  }
+  return new Error(message);
+}
+
 export const uploadToCloudinary = async (
   file: File,
   folder: string = 'Media',
-  onProgress?: (progress: number) => void
+  onProgress?: (progress: number) => void,
+  accessStatus: CloudinaryAccessStatus = 'public',
 ): Promise<CloudinaryMedia> => {
-  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
-  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
-  
-  if (!cloudName || !uploadPreset) {
-    throw new Error("Cloudinary configuration is missing. Set VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET in .env");
-  }
+  const headers = await authorizationHeaders();
+  const signingResponse = await fetch('/api/cloudinary/upload/sign', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify({
+      fileName: file.name,
+      mimeType: file.type,
+      sizeBytes: file.size,
+      folder,
+      accessStatus,
+    }),
+  });
+  if (!signingResponse.ok) throw await responseError(signingResponse, 'Cloudinary upload signing');
 
-  const url = `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`;
-  
+  const signedUpload = await signingResponse.json() as SignedUpload;
   const formData = new FormData();
   formData.append('file', file);
-  formData.append('upload_preset', uploadPreset);
-  let cleanFolder = folder.replace(/^\/|\/$/g, '').trim() || 'Media';
-  // Cloudinary doesn't like certain characters in folder names
-  cleanFolder = cleanFolder.replace(/[?&#%<>\\ \:]/g, '_');
-  if (cleanFolder !== PLATFORM_CONFIG.id && !cleanFolder.startsWith(`${PLATFORM_CONFIG.id}/`)) {
-    cleanFolder = `${PLATFORM_CONFIG.id}/${cleanFolder}`;
+  formData.append('api_key', signedUpload.apiKey);
+  formData.append('signature', signedUpload.signature);
+  for (const [key, value] of Object.entries(signedUpload.parameters)) {
+    formData.append(key, String(value));
   }
-  formData.append('folder', cleanFolder);
 
-  return new Promise((resolve, reject) => {
+  const uploadResponse = await new Promise<Record<string, unknown>>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', url, true);
-    
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable && onProgress) {
-        onProgress(Math.round((e.loaded / e.total) * 100));
+    xhr.open('POST', signedUpload.uploadUrl, true);
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && onProgress) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
       }
     };
-    
-    xhr.onload = async () => {
-      if (xhr.status === 200) {
+    xhr.onload = () => {
+      if (xhr.status < 200 || xhr.status >= 300) {
         try {
-          const response = JSON.parse(xhr.responseText);
-          
-          const mediaDoc: CloudinaryMedia = {
-            secure_url: response.secure_url,
-            public_id: response.public_id,
-            asset_id: response.asset_id,
-            resource_type: response.resource_type,
-            width: response.width || 0,
-            height: response.height || 0,
-            duration: response.duration || 0,
-            format: response.format || file.name.split('.').pop() || '',
-            bytes: response.bytes || file.size,
-            createdAt: serverTimestamp(),
-            folder: cleanFolder,
-            name: file.name,
-            platformId: PLATFORM_CONFIG.id,
-            
-            // Legacy fallbacks
-            url: response.secure_url,
-            type: response.resource_type === 'image' ? `image/${response.format}` : response.resource_type === 'video' ? `video/${response.format}` : `application/${response.format}`,
-            size: response.bytes || file.size
-          };
-          
-          const docRef = await addDoc(collection(db, 'media'), mediaDoc);
-          resolve({ id: docRef.id, ...mediaDoc, createdAt: new Date() });
-        } catch (err) {
-          reject(err);
-        }
-      } else {
-        try {
-          const errResponse = JSON.parse(xhr.responseText);
-          reject(new Error(`Cloudinary upload failed: ${errResponse.error?.message || xhr.statusText}`));
+          const body = JSON.parse(xhr.responseText) as { error?: { message?: unknown } };
+          const message = typeof body.error?.message === 'string'
+            ? body.error.message
+            : `Cloudinary upload failed (HTTP ${xhr.status}).`;
+          reject(new Error(message));
         } catch {
-          reject(new Error(`Cloudinary upload failed: ${xhr.statusText}`));
+          reject(new Error(`Cloudinary upload failed (HTTP ${xhr.status}).`));
         }
+        return;
+      }
+      try {
+        const body: unknown = JSON.parse(xhr.responseText);
+        if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+          reject(new Error('Cloudinary returned an invalid upload response.'));
+          return;
+        }
+        resolve(body as Record<string, unknown>);
+      } catch {
+        reject(new Error('Cloudinary returned an invalid upload response.'));
       }
     };
-    
-    xhr.onerror = () => reject(new Error('Network error during upload'));
+    xhr.onerror = () => reject(new Error('Network error during Cloudinary upload.'));
+    xhr.onabort = () => reject(new Error('Cloudinary upload was cancelled.'));
     xhr.send(formData);
   });
+
+  const completionResponse = await fetch('/api/cloudinary/upload/complete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify({ intentId: signedUpload.intentId, result: uploadResponse }),
+  });
+  if (!completionResponse.ok) throw await responseError(completionResponse, 'Cloudinary upload verification');
+  if (onProgress) onProgress(100);
+  return await completionResponse.json() as CloudinaryMedia;
 };
 
-export const deleteCloudinaryMedia = async (id: string, publicId?: string) => {
-  const metadata = await getDoc(doc(db, 'media', id));
-  if (!metadata.exists() || metadata.data().platformId !== PLATFORM_CONFIG.id) {
-    throw new Error('Media record not found for this platform.');
-  }
+export const getRestrictedDownloadUrl = async (assetId: string): Promise<string> => {
+  const response = await fetch(`/api/cloudinary/media/${encodeURIComponent(assetId)}/download`, {
+    headers: await authorizationHeaders(),
+  });
+  if (!response.ok) throw await responseError(response, 'Restricted document download');
+  const body = await response.json() as { url?: unknown };
+  if (typeof body.url !== 'string') throw new Error('The restricted download URL is missing.');
+  return body.url;
+};
 
-  if (publicId) {
-    const response = await fetch('/api/cloudinary/delete', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(await authorizationHeaders()) },
-      body: JSON.stringify({ publicId })
-    });
-    if (!response.ok) throw new Error(`Cloudinary deletion failed (HTTP ${response.status}).`);
-  }
-
-  await deleteDoc(doc(db, 'media', id));
+export const deleteCloudinaryMedia = async (id: string) => {
+  const response = await fetch('/api/cloudinary/delete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(await authorizationHeaders()) },
+    body: JSON.stringify({ assetId: id }),
+  });
+  if (!response.ok) throw await responseError(response, 'Cloudinary deletion');
 };
 
 export const renameCloudinaryFolder = async (oldFolder: string, newFolder: string) => {
-  const normalizeFolder = (value: string) => value
-    .replace(/^\/|\/$/g, '')
-    .trim()
-    .replace(/[?&#%<>\\ \:]/g, '_');
-  oldFolder = normalizeFolder(oldFolder);
-  newFolder = normalizeFolder(newFolder);
-
-  const snapshot = await getDocs(query(collection(db, 'media'), where('platformId', '==', PLATFORM_CONFIG.id)));
-  const matchingDocs = snapshot.docs.filter((document) => {
-    const folder = document.data().folder;
-    return typeof folder === 'string'
-      && (folder === oldFolder || folder.startsWith(`${oldFolder}/`));
-  });
-  if (matchingDocs.length === 0) return;
-
   const response = await fetch('/api/cloudinary/rename-folder', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(await authorizationHeaders()) },
-    body: JSON.stringify({ oldFolder, newFolder })
+    body: JSON.stringify({ oldFolder, newFolder }),
   });
-  if (!response.ok) throw new Error(`Cloudinary folder rename failed (HTTP ${response.status}).`);
-
-  const updates = matchingDocs.map(async (document) => {
-    const updatedFolder = document.data().folder.replace(oldFolder, newFolder);
-    await updateDoc(doc(db, 'media', document.id), { folder: updatedFolder });
-  });
-  await Promise.all(updates);
+  if (!response.ok) throw await responseError(response, 'Cloudinary folder rename');
 };
 
 export const deleteCloudinaryMediaByUrl = async (url: string) => {
-  const findByUrl = async (field: 'secure_url' | 'url') => getDocs(query(
+  let snapshot = await getDocs(query(
     collection(db, 'media'),
     where('platformId', '==', PLATFORM_CONFIG.id),
-    where(field, '==', url),
+    where('secure_url', '==', url),
   ));
-
-  let snapshot = await findByUrl('secure_url');
-  if (snapshot.empty) snapshot = await findByUrl('url');
-
+  if (snapshot.empty) {
+    snapshot = await getDocs(query(
+      collection(db, 'media'),
+      where('platformId', '==', PLATFORM_CONFIG.id),
+      where('url', '==', url),
+    ));
+  }
   for (const media of snapshot.docs) {
-    await deleteCloudinaryMedia(media.id, media.data().public_id);
+    await deleteCloudinaryMedia(media.id);
   }
 };

@@ -70,12 +70,8 @@ export function getAdminApp(): App {
 }
 
 /**
- * Returns Firestore for the configured database. Supports a named database so
- * the admin-side routes read the same data as the browser client.
+ * Returns Firestore for the default database.
  */
 export function getAdminDb() {
-  const app = getAdminApp();
-  const databaseId = process.env.FIREBASE_DATABASE_ID?.trim();
-
-  return databaseId ? getFirestore(app, databaseId) : getFirestore(app);
+  return getFirestore(getAdminApp());
 }

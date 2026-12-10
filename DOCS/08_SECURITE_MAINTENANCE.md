@@ -83,7 +83,9 @@ Les médias sont stockés sur Cloudinary.
 
 Le système utilise :
 
-- Upload Preset Unsigned
+- des signatures Cloudinary générées côté serveur après vérification de l'administrateur;
+- une validation serveur des extensions, MIME, tailles et réponses signées Cloudinary;
+- des types de ressources dédiés (`image`, `video`, `raw`) et des téléchargements authentifiés pour les documents restreints.
 
 Les suppressions utilisent :
 
@@ -91,6 +93,7 @@ Les suppressions utilisent :
 - API Secret
 
 Ces informations ne doivent jamais être exposées côté client.
+Firebase Cloud Storage n'est pas requis et aucun preset non signé n'est utilisé.
 
 ---
 

@@ -1,5 +1,7 @@
 # Security Remediation Report
 
+> Historical Phase 2 report. Firebase Storage rules and deployment guidance described below were removed by the later Cloudinary-only media migration. Do not follow its Storage deployment or rollback commands; see the current [Firebase runbook](./FIREBASE_INTEGRATION_RUNBOOK.md) and [production readiness report](./PRODUCTION_READINESS.md).
+
 **Phase:** 2 — Fix critical security issues  
 **Recorded:** 2026-12-09  
 **Branch:** `migration/mpy-nangkere-bertrand`  

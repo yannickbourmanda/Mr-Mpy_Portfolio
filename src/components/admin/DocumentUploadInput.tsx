@@ -35,8 +35,9 @@ export function DocumentUploadInput({ folder, value, onChange, fileName, onFileN
       return;
     }
 
-    if (file.size > 20 * 1024 * 1024) {
-      toast.error('Le fichier ne doit pas dépasser 20 Mo');
+    const maxSize = fileExt === '.pdf' ? 10 : 20;
+    if (file.size > maxSize * 1024 * 1024) {
+      toast.error(`Le fichier ne doit pas dépasser ${maxSize} Mo`);
       return;
     }
 
@@ -97,7 +98,7 @@ export function DocumentUploadInput({ folder, value, onChange, fileName, onFileN
             <>
               <Upload size={24} className="text-slate-400 mb-2" />
               <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Ajouter un document</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">PDF, DOC, PPT, XLS, ZIP (Max 20 Mo)</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">PDF (10 Mo), DOC, PPT, XLS, ZIP (20 Mo maximum)</p>
             </>
           )}
         </div>

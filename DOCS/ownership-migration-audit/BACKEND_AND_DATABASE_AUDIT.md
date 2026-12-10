@@ -1,5 +1,7 @@
 # Backend and Database Audit
 
+> Historical audit snapshot from before the Firebase Storage removal and current Firestore rules. Refer to the current migration runbooks for operative configuration.
+
 ## Firebase
 
 ### Initialization

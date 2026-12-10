@@ -1,4 +1,3 @@
-import { deleteCloudinaryMediaByUrl } from '../../services/cloudinary';
 import React, { useEffect, useState } from 'react';
 import { logActivity } from '../../services/activityService';
 import { collection, query, onSnapshot, doc, deleteDoc, addDoc, updateDoc, serverTimestamp, where, getDoc, Timestamp } from 'firebase/firestore';
@@ -64,15 +63,6 @@ export default function AdminPortfolio() {
       }
       const projectName = projectDoc.data()?.title || id;
       
-            const pData = projectDoc.data();
-      if (pData?.coverImage) {
-        await deleteCloudinaryMediaByUrl(pData.coverImage);
-      }
-      if (pData?.galleryImages && Array.isArray(pData.galleryImages)) {
-        for (const url of pData.galleryImages) {
-          await deleteCloudinaryMediaByUrl(url);
-        }
-      }
       await deleteDoc(doc(db, 'projects', id));
       await logActivity('DELETE', 'PROJECT', projectName);
       toast.success('Projet supprimé');

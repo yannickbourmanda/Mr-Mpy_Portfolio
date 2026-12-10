@@ -403,8 +403,6 @@ authDomain
 
 projectId
 
-storageBucket
-
 messagingSenderId
 
 appId
@@ -415,21 +413,11 @@ Créer un compte :
 
 https://cloudinary.com
 
-Créer un Upload Preset :
-
-Unsigned
-
-Puis renseigner :
-
-VITE_CLOUDINARY_CLOUD_NAME
-
-VITE_CLOUDINARY_UPLOAD_PRESET
-
-Pour les suppressions automatiques :
-
+CLOUDINARY_CLOUD_NAME
 CLOUDINARY_API_KEY
-
 CLOUDINARY_API_SECRET
+
+Les téléversements utilisent des signatures Cloudinary générées par l'API Express après vérification du rôle administrateur Firebase. Aucun preset non signé ni stockage Firebase Storage n'est requis.
 Resend
 
 Créer un compte :
@@ -506,9 +494,6 @@ Les images ne s'affichent pas
 Vérifier :
 
 Cloudinary
-
-Upload Preset
-
 Cloud Name
 
 Impossible de se connecter

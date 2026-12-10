@@ -174,9 +174,17 @@ Le serveur :
 
 # 6. Cloudinary Upload Service
 
-Les fichiers ne sont plus stockés dans Firestore.
+Les fichiers sont téléversés vers Cloudinary avec des paramètres signés par l'API Express. Chaque route exige un ID token Firebase valide et le rôle administrateur lu depuis Firestore. Le client ne choisit ni la plateforme ni le type de ressource et ne reçoit jamais le secret Cloudinary.
 
-Ils sont directement envoyés vers Cloudinary.
+| Route | Fonction |
+|---|---|
+| `POST /api/cloudinary/upload/sign` | Valide le fichier demandé et prépare une signature Cloudinary à usage limité |
+| `POST /api/cloudinary/upload/complete` | Vérifie la signature de réponse et les métadonnées relues depuis Cloudinary, puis écrit le document Firestore |
+| `GET /api/cloudinary/media/:assetId/download` | Produit un lien de téléchargement de cinq minutes pour un document restreint |
+| `POST /api/cloudinary/delete` | Supprime un média non référencé à partir de ses métadonnées serveur |
+| `POST /api/cloudinary/rename-folder` | Renomme le dossier et met à jour les métadonnées CMS concernées |
+
+Les métadonnées médias (IDs, URL, type, format, taille, MIME, dossier, plateforme, accès, propriétaire et date) sont enregistrées dans la collection Firestore `media`. L'écriture n'est autorisée que par le serveur Admin SDK. La suppression renvoie un conflit si le fichier est encore référencé.
 
 ---
 
@@ -188,7 +196,8 @@ Formats :
 - PNG
 - WEBP
 - GIF
-- SVG
+
+Limite : 10 Mo.
 
 ---
 
@@ -203,6 +212,9 @@ Formats :
 - XLSX
 - PPT
 - PPTX
+- ZIP
+
+PDF : 10 Mo maximum. Les autres documents : 20 Mo maximum. Les documents utilisent la ressource Cloudinary `raw`.
 
 ---
 
@@ -214,21 +226,13 @@ Formats :
 - MOV
 - WEBM
 
+Limite : 50 Mo.
+
 ---
 
-Le système crée automatiquement les dossiers :
+Images et vidéos utilisent respectivement les ressources `image` et `video`. Les documents confidentiels doivent utiliser l'accès `authenticated`; un média public reste accessible à toute personne possédant son URL.
 
-```
-Articles/
-    Article 1/
-
-Portfolio/
-    Projet ERP/
-
-CV/
-
-Documents/
-```
+Les IDs Cloudinary et dossiers sont préfixés par l'identifiant Mpy dérivé côté serveur. Les paramètres et la réponse Cloudinary sont validés avant d'enregistrer un média dans Firestore.
 
 ---
 
@@ -241,12 +245,12 @@ Services utilisés :
 ```
 signInWithEmailAndPassword()
 
-createUserWithEmailAndPassword()
-
 signOut()
 
 onAuthStateChanged()
 ```
+
+L'inscription publique est désactivée. Les administrateurs sont créés manuellement avec le rôle Firestore attribué par un opérateur autorisé.
 
 ---
 
@@ -334,23 +338,7 @@ CV remplacé
 
 # 10. Service Cloudinary
 
-Fonctions principales
-
-```
-uploadImage()
-
-uploadVideo()
-
-uploadDocument()
-
-deleteAsset()
-
-renameFolder()
-
-getAssets()
-
-searchAssets()
-```
+Le navigateur utilise le service `src/services/cloudinary.ts` pour demander les signatures, téléverser le fichier, finaliser l'écriture des métadonnées, récupérer les liens restreints et appeler les routes de suppression/déplacement.
 
 ---
 
@@ -465,15 +453,13 @@ VITE_FIREBASE_AUTH_DOMAIN
 
 VITE_FIREBASE_PROJECT_ID
 
-VITE_FIREBASE_STORAGE_BUCKET
-
 VITE_FIREBASE_MESSAGING_SENDER_ID
 
 VITE_FIREBASE_APP_ID
 
-VITE_CLOUDINARY_CLOUD_NAME
-
-VITE_CLOUDINARY_UPLOAD_PRESET
+CLOUDINARY_CLOUD_NAME
+CLOUDINARY_API_KEY
+CLOUDINARY_API_SECRET
 
 RESEND_API_KEY
 
