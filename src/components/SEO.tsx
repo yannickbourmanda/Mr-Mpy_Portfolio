@@ -32,13 +32,16 @@ export function SEO({
   const fullTitle = title ? `${title} | ${siteTitle}` : siteTitle;
   const fullDescription = description || settings.seoDescription || "Portfolio professionnel de Mpy Nangkere Bertrand.";
   // Do not hardcode a domain that has not been approved: use the current origin.
-  const canonicalUrl = url || (typeof window !== 'undefined' ? window.location.origin : undefined);
+  const canonicalUrl = url || (typeof window !== 'undefined'
+    ? `${window.location.origin}${window.location.pathname}`
+    : undefined);
 
   return (
     <Helmet>
       <title>{fullTitle}</title>
       <meta name="description" content={fullDescription} />
       <meta name="keywords" content={keywords} />
+      {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
       
       {/* Open Graph / Facebook */}
       <meta property="og:type" content={type} />

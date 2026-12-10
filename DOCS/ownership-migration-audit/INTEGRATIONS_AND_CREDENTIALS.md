@@ -1,5 +1,7 @@
 # Integrations and Credentials
 
+> Historical pre-migration inventory, not the current configuration. Consult the current [Firebase runbook](../migration/FIREBASE_INTEGRATION_RUNBOOK.md), [external-services runbook](../migration/EXTERNAL_SERVICES_RUNBOOK.md), and [production readiness report](../migration/PRODUCTION_READINESS.md) before acting.
+
 No actual secret values are reproduced here.
 
 ## Environment variable table

@@ -2,6 +2,7 @@ import express, { type Request, type Response, type NextFunction } from "express
 import helmet from "helmet";
 import { z } from "zod";
 import crypto from "crypto";
+import dotenv from "dotenv";
 import { Resend } from "resend";
 import { cloudinaryRouter } from "../src/api-cloudinary.js";
 import { getAdminDb } from "./firebase-admin.js";
@@ -9,6 +10,10 @@ import { submitContactMessage } from "./contact-submission.js";
 
 const app = express();
 const isProduction = process.env.NODE_ENV === "production";
+
+if (!isProduction) {
+  dotenv.config({ path: [".env.local", ".env"] });
+}
 
 // Vercel terminates TLS in front of the function, so trust its proxy header
 // when deriving the client IP used by the rate limiter.
@@ -84,7 +89,7 @@ app.use(
               "https://region1.google-analytics.com",
             ],
             workerSrc: ["'self'", "blob:", "https://unpkg.com"],
-            frameSrc: ["'self'"],
+            frameSrc: ["'self'", "https://*.firebaseapp.com"],
             upgradeInsecureRequests: [],
           },
         }

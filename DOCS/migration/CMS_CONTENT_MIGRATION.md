@@ -34,7 +34,7 @@ Public detail routes apply the same platform/status checks as their listings. A 
 - Contact messages are no longer created directly from an anonymous browser write. The API validates, rate-limits and persists them using Firebase Admin.
 - `firebase.json` no longer names the previous owner's Firestore database. No previous-owner documents or external assets were deleted or migrated.
 
-Legacy documents without the Mpy `platformId` remain untouched and invisible under these rules. Rules have **not** been deployed or tested against an emulator; existing deployment configuration and data therefore need owner review before rollout.
+Legacy documents without the Mpy `platformId` remain untouched and invisible under these rules. Rules have **not** been deployed or successfully tested against an emulator. An isolated rules test suite is now present, but its first run could not start because the official Firestore emulator download terminated; existing deployment configuration and data therefore need owner review before rollout.
 
 ## 3. Seed content review
 
@@ -96,3 +96,10 @@ No deployment, live seed, backup overwrite, or external-account operation was pe
 ## 7. Rollback
 
 The seed does not overwrite existing records; any documents it creates can be removed by their explicit IDs after review. Do not switch `PLATFORM_CONFIG.id` back to the previous owner. Do not deploy the revised Firestore/Storage rules until the target Firebase project and administrator access have been independently confirmed.
+
+## 8. Phase 6 configuration notes
+
+- Server Admin credentials may use `FIREBASE_SERVICE_ACCOUNT_JSON` or trusted-host Application Default Credentials; the service-account project is checked against `FIREBASE_PROJECT_ID`.
+- Admin Firestore no longer inherits `VITE_FIREBASE_DATABASE_ID`. Client and server project/database values must be deliberately aligned.
+- Storage rules read administrator roles from Firestore's `(default)` database. Named database deployments remain unsupported until that authorization path is updated and tested.
+- Phase 6 operational instructions and remaining authorization gates are recorded in [FIREBASE_INTEGRATION_RUNBOOK.md](./FIREBASE_INTEGRATION_RUNBOOK.md), [EXTERNAL_SERVICES_RUNBOOK.md](./EXTERNAL_SERVICES_RUNBOOK.md), and [DEPLOYMENT_ACCEPTANCE_AND_ROLLBACK.md](./DEPLOYMENT_ACCEPTANCE_AND_ROLLBACK.md).

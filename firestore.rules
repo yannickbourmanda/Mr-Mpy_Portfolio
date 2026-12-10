@@ -35,28 +35,29 @@ service cloud.firestore {
     // Singleton public documents are addressed by the platform ID. The CV is
     // separately keyed so an old global settings/cv record cannot leak across.
     match /homepage/{docId} {
-      allow read: if docId == platformId();
+      allow read: if docId == platformId() && isMpyRecord();
       allow create, update: if isAdmin() && docId == platformId()
         && isNewMpyRecord();
       allow delete: if isAdmin() && docId == platformId();
     }
 
     match /about/{docId} {
-      allow read: if docId == platformId();
+      allow read: if docId == platformId() && isMpyRecord();
       allow create, update: if isAdmin() && docId == platformId()
         && isNewMpyRecord();
       allow delete: if isAdmin() && docId == platformId();
     }
 
     match /contact_page/{docId} {
-      allow read: if docId == platformId();
+      allow read: if docId == platformId() && isMpyRecord();
       allow create, update: if isAdmin() && docId == platformId()
         && isNewMpyRecord();
       allow delete: if isAdmin() && docId == platformId();
     }
 
     match /settings/{docId} {
-      allow read: if docId == platformId() || docId == cvDocumentId();
+      allow read: if (docId == platformId() || docId == cvDocumentId())
+        && isMpyRecord();
       allow create, update: if isAdmin()
         && (docId == platformId() || docId == cvDocumentId())
         && isNewMpyRecord();

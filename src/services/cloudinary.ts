@@ -34,10 +34,10 @@ export const uploadToCloudinary = async (
   onProgress?: (progress: number) => void
 ): Promise<CloudinaryMedia> => {
   const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
-  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || 'portfolio_upload';
+  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
   
-  if (!cloudName) {
-    throw new Error("Cloudinary configuration is missing. Set VITE_CLOUDINARY_CLOUD_NAME in .env");
+  if (!cloudName || !uploadPreset) {
+    throw new Error("Cloudinary configuration is missing. Set VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET in .env");
   }
 
   const url = `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`;
