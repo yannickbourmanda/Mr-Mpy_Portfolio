@@ -101,7 +101,15 @@ ou
 
 Ajouter :
 
-# Firebase
+# Application
+
+APP_URL=
+
+ALLOWED_ORIGINS=
+
+PLATFORM_ID=
+
+# Firebase client (intégré au build par Vite)
 
 VITE_FIREBASE_API_KEY=
 
@@ -112,6 +120,14 @@ VITE_FIREBASE_PROJECT_ID=
 VITE_FIREBASE_MESSAGING_SENDER_ID=
 
 VITE_FIREBASE_APP_ID=
+
+VITE_FIREBASE_MEASUREMENT_ID=
+
+# Firebase Admin (serveur uniquement)
+
+FIREBASE_PROJECT_ID=
+
+FIREBASE_SERVICE_ACCOUNT_JSON=
 
 # Cloudinary
 
@@ -125,11 +141,9 @@ CLOUDINARY_API_SECRET=
 
 RESEND_API_KEY=
 
+RESEND_FROM=
+
 CONTACT_EMAIL=
-
-# Google Analytics
-
-VITE_GA_MEASUREMENT_ID=
 
 # Webhook
 
@@ -210,13 +224,7 @@ Créer une propriété
 
 https://analytics.google.com
 
-Copier
-
-G-XXXXXXXXXX
-
-Ajouter
-
-VITE_GA_MEASUREMENT_ID
+L'identifiant GA4 est configuré dans l'administration du site (Paramètres > googleAnalyticsId) et stocké dans Firestore. Aucune variable VITE_GA_MEASUREMENT_ID n'est requise.
 
 11. Démarrer le projet
 
@@ -226,16 +234,17 @@ npm run dev
 
 Le projet sera disponible sur
 
-http://localhost:5173
+http://localhost:3000
 
 Administration
 
-http://localhost:5173/admin
+http://localhost:3000/admin
 
 12. Compilation
 
-Créer la version production
+Installer les dépendances puis créer la version production
 
+npm ci
 npm run build
 
 Le dossier
@@ -250,11 +259,13 @@ Lancer
 
 npm run start
 
-Express servira automatiquement
+`server.ts` réutilise l'application Express existante et sert automatiquement
 
-le frontend
+le frontend (`dist/`)
 les API
 les fichiers statiques
+
+Le serveur écoute sur `process.env.PORT` (10000 par défaut) et sur `0.0.0.0`. Il ne démarre pas le middleware Vite de développement.
 
 14. Déploiement
 
@@ -271,6 +282,15 @@ Le projet est compatible avec
 ✅ Docker
 
 ✅ Google Cloud Run
+
+### Render (Web Service unique)
+
+- Build Command : `npm ci && npm run build`
+- Start Command : `npm start`
+- Health Check Path : `/api/health`
+- Node.js : 22 LTS recommandé
+
+Configurer les variables `VITE_*` avant le build : elles sont intégrées par Vite dans le bundle frontend. Configurer ensuite les variables serveur dans l'environnement Render. Ne jamais placer de secret dans une variable `VITE_*`.
 
 15. Déploiement Firebase Hosting
 

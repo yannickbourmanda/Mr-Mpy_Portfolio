@@ -1,6 +1,6 @@
 # Deployment, Acceptance, and Rollback
 
-**Hosting evidence:** `vercel.json` routes `/api/*` to the Express serverless function and other paths to the SPA. No deployment, hosting-account change, domain/DNS change, or live Firebase/Cloudinary operation was performed.
+**Hosting evidence:** `vercel.json` routes `/api/*` to the Express serverless function and other paths to the SPA. The root `server.ts` adds a Render Web Service profile that serves the built frontend and the same Express API from one origin. No deployment, hosting-account change, domain/DNS change, or live Firebase/Cloudinary operation was performed.
 
 Local checks on this revision: 16 unit/API tests, 4 Firestore emulator rules tests, TypeScript, production build, dependency audit (0 findings), dependency tree, and API health all passed. Cloudinary requests were mocked; no external provider integration was tested.
 
@@ -8,9 +8,24 @@ Local checks on this revision: 16 unit/API tests, 4 Firestore emulator rules tes
 
 No production deployment or rollback target is confirmed. The current revision removes Firebase Cloud Storage and introduces authenticated signed Cloudinary uploads; Cloudinary and Resend live integrations remain untested.
 
+## Render deployment profile
+
+Single Render Node.js Web Service:
+
+- **Build Command:** `npm ci && npm run build`
+- **Start Command:** `npm start`
+- **Health Check Path:** `/api/health`
+- **Binding:** `0.0.0.0:$PORT` (`PORT` defaults to 10000)
+- **Node.js:** 22 LTS recommended
+
+Render sets `NODE_ENV=production` at runtime. Do not force it during the build; if you do, use `npm ci --include=dev` because Vite and TypeScript are devDependencies.
+
+Set all `VITE_*` variables before the build because Vite inlines them into the frontend bundle. Runtime secrets belong in Render's environment or secret store, never in a `VITE_*` variable. Vercel routing remains unchanged. No Render deployment was executed or verified.
+
 ## Pre-deployment checklist
 
-- [ ] Confirm the Vercel project, owner-approved domain, and release window.
+- [ ] Confirm the hosting target (Vercel or Render), owner-approved domain, and release window.
+- [ ] For Render, configure the build/start commands, `/api/health` health check, and all `VITE_*` build-time variables.
 - [ ] Confirm `VITE_FIREBASE_PROJECT_ID` and `FIREBASE_PROJECT_ID` are the same owner-approved project; use its default Firestore database.
 - [ ] Confirm Spark quota/billing eligibility and the authorized administrator.
 - [ ] Set Cloudinary credentials only in the server secret store: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.

@@ -239,16 +239,36 @@ npm run dev
 # Construction de production
 
 ```bash
+npm ci
 npm run build
 ```
+
+Le build Vite est généré dans `dist/`.
 
 ---
 
 # Lancement en production
 
 ```bash
-npm run start
+npm start
 ```
+
+`server.ts` sert le frontend (`dist/`) et l'API Express sur la même origine. Le serveur écoute sur `process.env.PORT` (10000 par défaut) et sur `0.0.0.0`.
+
+---
+
+# Déploiement Render
+
+Créer un **Web Service Node.js** unique :
+
+- **Build Command** : `npm ci && npm run build`
+- **Start Command** : `npm start`
+- **Health Check Path** : `/api/health`
+- **Node.js** : 22 LTS recommandé
+
+Render définit `NODE_ENV=production` à l'exécution. Ne le forcez pas manuellement au build ; si vous le faites, utilisez `npm ci --include=dev` car Vite et TypeScript sont des `devDependencies`.
+
+Les variables `VITE_*` doivent être configurées **avant** le build, car Vite les intègre dans le bundle frontend. Les variables serveur (Firebase Admin, Cloudinary, Resend, etc.) sont lues à l'exécution. Aucun secret ne doit utiliser le préfixe `VITE_`.
 
 ---
 
@@ -259,6 +279,26 @@ Le projet utilise plusieurs variables d'environnement.
 Exemple :
 
 ```
+APP_URL=
+
+ALLOWED_ORIGINS=
+
+PLATFORM_ID=
+
+RESEND_API_KEY=
+
+RESEND_FROM=
+
+CONTACT_EMAIL=
+
+SOCIAL_WEBHOOK_SECRET=
+
+CLOUDINARY_CLOUD_NAME=
+
+CLOUDINARY_API_KEY=
+
+CLOUDINARY_API_SECRET=
+
 VITE_FIREBASE_API_KEY=
 
 VITE_FIREBASE_AUTH_DOMAIN=
@@ -269,22 +309,14 @@ VITE_FIREBASE_MESSAGING_SENDER_ID=
 
 VITE_FIREBASE_APP_ID=
 
-CLOUDINARY_CLOUD_NAME=
+VITE_FIREBASE_MEASUREMENT_ID=
 
-CLOUDINARY_API_KEY=
+FIREBASE_PROJECT_ID=
 
-CLOUDINARY_API_SECRET=
-
-RESEND_API_KEY=
-
-RESEND_FROM=
-
-CONTACT_EMAIL=
-
-SOCIAL_WEBHOOK_SECRET=
-
-VITE_GA_MEASUREMENT_ID=
+FIREBASE_SERVICE_ACCOUNT_JSON=
 ```
+
+Les variables `VITE_*` sont intégrées au bundle au moment du build. Les autres variables sont réservées au serveur et ne doivent jamais être exposées au navigateur.
 
 Le détail de chaque variable est expliqué dans :
 

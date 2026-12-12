@@ -18,6 +18,16 @@ npm run dev
 
 `npm run dev` starts the Express API and Vite development middleware. The default local site is `http://localhost:3000`. Add owner-approved client configuration to `.env.local` if testing Firebase-backed features. Do not use production credentials for local testing.
 
+## Production server
+
+```powershell
+npm ci
+npm run build
+npm start
+```
+
+`server.ts` serves the built frontend from `dist/` and the Express API from the same origin. It listens on `process.env.PORT` (10000 by default) and `0.0.0.0`. For Render, use `npm ci && npm run build` as the build command, `npm start` as the start command, and `/api/health` as the health check path. Configure `VITE_*` variables before the build; they are inlined by Vite.
+
 ## Firebase emulator
 
 The emulator suite starts Firestore only, using the `demo-mpy` demo project on port `8180`.
